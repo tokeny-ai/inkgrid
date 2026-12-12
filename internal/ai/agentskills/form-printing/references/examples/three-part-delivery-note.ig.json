@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "form",
+  "name": "三联销售出库单（针式三等分套打）",
+  "description": "241×93.1mm 针式三等分连续纸，毫米级套打；内联明细子表每页 5 行、不足补空行，超出自动续页；末页打印合计与人民币大写，非末页打印“续下页”",
+  "pageSetup": {
+    "paper": "DOT_241_3",
+    "margins": { "top": 0, "right": 0, "bottom": 0, "left": 0 },
+    "printOffset": { "x": 0, "y": 0 }
+  },
+  "datasets": [
+    {
+      "name": "doc",
+      "type": "push",
+      "sampleData": [
+        { "no": "XS-20261203-0157", "date": "2026-12-03", "customer": "华芯微电子装备（苏州）有限公司", "warehouse": "华东一号仓", "maker": "林晓" }
+      ]
+    },
+    {
+      "name": "items",
+      "type": "push",
+      "sampleData": [
+        { "sku": "IG-SRV-750", "name": "交流伺服电机 750W 带刹车", "unit": "台", "qty": 4, "price": 2480, "amount": 9920 },
+        { "sku": "IG-RED-090", "name": "精密行星减速机 1:10", "unit": "台", "qty": 4, "price": 760.5, "amount": 3042 },
+        { "sku": "IG-CBL-05M", "name": "编码器屏蔽电缆 5m", "unit": "根", "qty": 8, "price": 95, "amount": 760 },
+        { "sku": "IG-SEN-012", "name": "光纤光电传感器 E3X", "unit": "套", "qty": 12, "price": 185, "amount": 2220 },
+        { "sku": "IG-PLC-024", "name": "PLC 控制模块 24 点", "unit": "台", "qty": 2, "price": 4580, "amount": 9160 },
+        { "sku": "IG-HMI-010", "name": "10 寸工业触摸屏", "unit": "台", "qty": 2, "price": 1980, "amount": 3960 },
+        { "sku": "IG-TRM-016", "name": "接线端子排 16 位", "unit": "条", "qty": 30, "price": 59.35, "amount": 1780.5 }
+      ]
+    }
+  ],
+  "styles": {
+    "label": { "fontSize": 9, "valign": "middle", "color": "#0F172A" }
+  },
+  "form": {
+    "elements": [
+      { "id": "title", "kind": "text", "xMm": 70, "yMm": 3, "widthMm": 101, "heightMm": 8, "value": "销 售 出 库 单", "style": { "fontSize": 14, "bold": true, "align": "center", "valign": "middle" } },
+      { "id": "doc_no", "kind": "text", "xMm": 175, "yMm": 4.5, "widthMm": 60, "heightMm": 5, "value": "No. ${doc.no}", "style": { "fontSize": 9, "bold": true, "align": "right", "color": "#DC2626" } },
+      { "id": "customer", "kind": "text", "xMm": 8, "yMm": 13, "widthMm": 120, "heightMm": 5, "value": "购货单位：${doc.customer}", "styleRef": "label", "style": { "shrinkToFit": true, "wrap": false } },
+      { "id": "date", "kind": "text", "xMm": 130, "yMm": 13, "widthMm": 48, "heightMm": 5, "value": "日期：${doc.date}", "styleRef": "label" },
+      { "id": "warehouse", "kind": "text", "xMm": 180, "yMm": 13, "widthMm": 55, "heightMm": 5, "value": "仓库：${doc.warehouse}", "styleRef": "label", "style": { "align": "right" } },
+      {
+        "id": "items", "kind": "table", "xMm": 8, "yMm": 19, "widthMm": 227, "heightMm": 36,
+        "dataset": "items", "showHeader": true, "headerHeightMm": 6, "rowHeightMm": 6,
+        "maxRowsPerPage": 5, "padBlankRows": true, "overflowBehavior": "paginate",
+        "headerStyle": { "fontSize": 8.5, "bold": true, "align": "center", "bgColor": "#F1F5F9", "border": { "all": { "width": 0.3, "color": "#0F172A" } } },
+        "columns": [
+          { "title": "序号", "widthMm": 12, "value": "${ROW_NUM()}", "style": { "fontSize": 8.5, "align": "center", "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "物料编码", "widthMm": 30, "value": "${sku}", "style": { "fontSize": 8.5, "align": "center", "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "名称规格", "widthMm": 75, "value": "${name}", "style": { "fontSize": 8.5, "shrinkToFit": true, "wrap": false, "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "单位", "widthMm": 14, "value": "${unit}", "style": { "fontSize": 8.5, "align": "center", "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "数量", "widthMm": 22, "value": "${qty}", "style": { "fontSize": 8.5, "align": "right", "format": "#,##0", "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "单价", "widthMm": 34, "value": "${price}", "style": { "fontSize": 8.5, "align": "right", "format": "#,##0.00", "border": { "all": { "width": 0.2, "color": "#334155" } } } },
+          { "title": "金额", "widthMm": 40, "value": "${amount}", "style": { "fontSize": 8.5, "align": "right", "format": "#,##0.00", "border": { "all": { "width": 0.2, "color": "#334155" } } } }
+        ]
+      },
+      { "id": "total_rmb", "kind": "text", "xMm": 8, "yMm": 57, "widthMm": 150, "heightMm": 6, "value": "合计金额（大写）：${RMB(SUM(items.amount))}", "visibleWhen": "PAGE_NUM() == TOTAL_PAGES()", "styleRef": "label", "style": { "bold": true } },
+      { "id": "total_num", "kind": "text", "xMm": 160, "yMm": 57, "widthMm": 75, "heightMm": 6, "value": "（小写）¥${FORMAT_NUM(SUM(items.amount), '#,##0.00')}", "visibleWhen": "PAGE_NUM() == TOTAL_PAGES()", "styleRef": "label", "style": { "bold": true, "align": "right" } },
+      { "id": "continued", "kind": "text", "xMm": 8, "yMm": 57, "widthMm": 227, "heightMm": 6, "value": "（续下页）", "visibleWhen": "PAGE_NUM() < TOTAL_PAGES()", "styleRef": "label", "style": { "align": "right", "color": "#475569" } },
+      { "id": "signs", "kind": "text", "xMm": 8, "yMm": 66, "widthMm": 227, "heightMm": 6, "value": "制单：${doc.maker}　　仓管：________　　送货人：________　　客户签收（盖章）：________", "styleRef": "label", "style": { "fontSize": 8.5, "color": "#334155" } },
+      { "id": "copies", "kind": "text", "xMm": 8, "yMm": 75, "widthMm": 180, "heightMm": 5, "value": "① 白联：存根　② 红联：客户　③ 黄联：财务", "style": { "fontSize": 7.5, "color": "#64748B" } },
+      { "id": "page_no", "kind": "text", "xMm": 190, "yMm": 75, "widthMm": 45, "heightMm": 5, "value": "第 ${PAGE_NUM()} / ${TOTAL_PAGES()} 页", "style": { "fontSize": 7.5, "align": "right", "color": "#64748B" } }
+    ]
+  }
+}

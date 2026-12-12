@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "grid",
+  "name": "固定资产盘点清单（逐行条码/二维码 + 部门柱状图）",
+  "description": "A4 纵向：每行资产打印 Code128 资产编号条码与盘点二维码；报表尾按部门汇总原值的柱状图",
+  "pageSetup": {
+    "paper": "A4",
+    "margins": { "top": 12, "right": 12, "bottom": 12, "left": 12 }
+  },
+  "datasets": [
+    {
+      "name": "assets",
+      "type": "push",
+      "sampleData": [
+        { "code": "FA-2026-0001", "name": "联想 ThinkPad X1 笔记本", "dept": "研发部", "keeper": "林知远", "cost": 12999 },
+        { "code": "FA-2026-0002", "name": "戴尔 27 寸 4K 显示器", "dept": "研发部", "keeper": "陈思", "cost": 3299 },
+        { "code": "FA-2026-0003", "name": "华为 MateBook 14", "dept": "市场部", "keeper": "王悦", "cost": 6999 },
+        { "code": "FA-2026-0004", "name": "爱普生 LQ-630K 针式打印机", "dept": "财务部", "keeper": "周敏", "cost": 2180 },
+        { "code": "FA-2026-0005", "name": "海康威视 网络硬盘录像机", "dept": "行政部", "keeper": "吴磊", "cost": 4580 },
+        { "code": "FA-2026-0006", "name": "Apple iPad Pro 11", "dept": "市场部", "keeper": "李明", "cost": 7499 }
+      ]
+    }
+  ],
+  "styles": {
+    "title": { "fontSize": 15, "bold": true, "align": "center", "valign": "middle" },
+    "th": { "fontSize": 9, "bold": true, "align": "center", "valign": "middle", "bgColor": "#F1F5F9", "border": { "all": { "width": 0.3, "color": "#0F172A" } } },
+    "td": { "fontSize": 9, "valign": "middle", "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "money": { "extends": "td", "align": "right", "format": "#,##0.00" },
+    "code": { "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "sum": { "fontSize": 9.5, "bold": true, "valign": "middle", "bgColor": "#EFF6FF", "border": { "all": { "width": 0.3, "color": "#0F172A" } } },
+    "chart": { "fontSize": 8, "bgColor": "#FFFFFF", "border": { "all": { "width": 0.2, "color": "#475569" } } }
+  },
+  "grid": {
+    "columns": [ { "widthMm": 26 }, { "widthMm": 48 }, { "widthMm": 20 }, { "widthMm": 18 }, { "widthMm": 24 }, { "widthMm": 30 }, { "widthMm": 20 } ],
+    "rows": [
+      { "heightMm": 12, "band": "reportHeader" },
+      { "heightMm": 8, "band": "pageHeader" },
+      { "heightMm": 18, "band": "detail" },
+      { "heightMm": 8, "band": "reportFooter" },
+      { "heightMm": 60, "band": "reportFooter" }
+    ],
+    "cells": [
+      { "row": 0, "col": 0, "colSpan": 7, "kind": "text", "value": "固定资产盘点清单", "styleRef": "title" },
+      { "row": 1, "col": 0, "kind": "text", "value": "资产编号", "styleRef": "th" },
+      { "row": 1, "col": 1, "kind": "text", "value": "资产名称", "styleRef": "th" },
+      { "row": 1, "col": 2, "kind": "text", "value": "使用部门", "styleRef": "th" },
+      { "row": 1, "col": 3, "kind": "text", "value": "保管人", "styleRef": "th" },
+      { "row": 1, "col": 4, "kind": "text", "value": "原值", "styleRef": "th" },
+      { "row": 1, "col": 5, "kind": "text", "value": "编号条码", "styleRef": "th" },
+      { "row": 1, "col": 6, "kind": "text", "value": "盘点码", "styleRef": "th" },
+
+      { "row": 2, "col": 0, "kind": "field", "binding": { "dataset": "assets", "field": "code" }, "expand": "down", "styleRef": "td", "style": { "fontSize": 8 } },
+      { "row": 2, "col": 1, "kind": "field", "binding": { "dataset": "assets", "field": "name" }, "styleRef": "td" },
+      { "row": 2, "col": 2, "kind": "field", "binding": { "dataset": "assets", "field": "dept" }, "styleRef": "td", "style": { "align": "center" } },
+      { "row": 2, "col": 3, "kind": "field", "binding": { "dataset": "assets", "field": "keeper" }, "styleRef": "td", "style": { "align": "center" } },
+      { "row": 2, "col": 4, "kind": "field", "binding": { "dataset": "assets", "field": "cost" }, "styleRef": "money" },
+      { "row": 2, "col": 5, "kind": "barcode", "barcode": { "format": "code128", "value": "${A3}", "showText": false }, "styleRef": "code" },
+      { "row": 2, "col": 6, "kind": "qrcode", "qrcode": { "value": "https://asset.example.com/check/${A3}", "ecLevel": "M" }, "styleRef": "code" },
+
+      { "row": 3, "col": 0, "colSpan": 4, "kind": "formula", "formula": "=\"合计 \" + COUNT(A3) + \" 项资产\"", "styleRef": "sum" },
+      { "row": 3, "col": 4, "kind": "formula", "formula": "=SUM(E3)", "styleRef": "sum", "style": { "align": "right", "format": "#,##0.00" } },
+      { "row": 3, "col": 5, "colSpan": 2, "kind": "text", "value": "", "styleRef": "sum" },
+
+      { "row": 4, "col": 0, "colSpan": 7, "kind": "chart", "chart": { "type": "bar", "dataset": "assets", "labelField": "dept", "valueField": "cost", "sort": [{ "field": "cost", "dir": "desc" }], "title": "各部门资产原值（元）", "color": "#2563EB" }, "styleRef": "chart" }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>墨格 InkGrid 5行代码零框架嵌入示例</title>
+  <script src="http://localhost:8080/sdk/inkgrid-sdk.umd.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 16px; background: #f8fafc; }
+    h1 { font-size: 20px; color: #0f172a; }
+    p { font-size: 13px; color: #475569; }
+  </style>
+</head>
+<body>
+  <h1>墨格 InkGrid · 零框架 Web Component 嵌入示例</h1>
+  <p>以下报表通过 <code>&lt;inkgrid-viewer&gt;</code> 嵌入，使用无状态 Push JSON 实时渲染，无需报表引擎直连业务数据库。</p>
+
+  <inkgrid-viewer
+    id="viewer"
+    server="http://localhost:8080"
+    template-id="tpl_builtin_delivery"
+    style="width: 100%; height: 680px;">
+  </inkgrid-viewer>
+
+  <script>
+    document.getElementById('viewer').setData({
+      order: {
+        orderNo: 'SH-EMBED-2026-888',
+        customer: '飞跃数控精密科技有限公司（SDK Push 注入数据）',
+        date: '2026-12-03',
+        contact: '赵经理 13900001122',
+        warehouse: '上海青浦自动化仓'
+      },
+      items: [
+        { sku: 'SDK-001', name: '高精度滚珠丝杠导轨副', spec: 'SFU2510-1200mm', unit: '套', qty: 3, price: '1680.00' },
+        { sku: 'SDK-002', name: '工业 EtherCAT 总线运动控制器', spec: 'MC-16AX', unit: '台', qty: 1, price: '5980.00' }
+      ]
+    });
+  </script>
+</body>
+</html>

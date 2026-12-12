@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墨格 InkGrid — 开源中国式复杂报表与毫米级单据套打引擎</title>
+  <meta name="description" content="纯 Go 单二进制、零 Headless Chrome 的新一代开源中国式复杂报表、毫米级单据套打、39+ 行业模板市场、Excel 一键批量套打与 AI 智能体引擎。" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-hover: #151f38;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border-dark: rgba(148, 163, 184, 0.16);
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-inv: #f8fafc;
+      --text-inv-muted: #94a3b8;
+      --brand: #4f46e5;
+      --brand-light: #818cf8;
+      --accent: #10b981;
+      --amber: #f59e0b;
+      --radius: 16px;
+      --shadow-lg: 0 24px 60px -15px rgba(15, 23, 42, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+      background: var(--surface);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .nav-inner {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
+    .logo-badge {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--text-inv-muted); }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+      box-shadow: 0 10px 25px -8px rgba(79, 70, 229, 0.65);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.06); color: #e2e8f0; border-color: rgba(255,255,255,0.14);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .btn-outline {
+      background: #fff; color: var(--text-main); border-color: var(--border-light);
+    }
+    .btn-outline:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* Hero */
+    .hero {
+      background:
+        radial-gradient(900px 420px at 50% -60px, rgba(99, 102, 241, 0.28), transparent 70%),
+        radial-gradient(600px 360px at 85% 20%, rgba(16, 185, 129, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--text-inv);
+      padding: 78px 0 72px;
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .hero-center { text-align: center; max-width: 880px; margin: 0 auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(129, 140, 248, 0.35);
+      color: #c7d2fe; margin-bottom: 22px;
+    }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px); line-height: 1.16; font-weight: 850; letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(120deg, #a5b4fc 0%, #6ee7b7 55%, #fde68a 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      font-size: 17px; color: var(--text-inv-muted); max-width: 720px; margin: 0 auto 30px;
+    }
+    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-bottom: 34px; }
+
+    /* Quickstart bar */
+    .cmd-box {
+      max-width: 680px; margin: 0 auto 44px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left;
+    }
+    .cmd-box code { color: #6ee7b7; font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
+    .cmd-copy {
+      background: rgba(99, 102, 241, 0.22); color: #e0e7ff; border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 7px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .cmd-copy:hover { background: rgba(99, 102, 241, 0.4); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 8px;
+    }
+    .kpi {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border-dark);
+      border-radius: 14px; padding: 18px 16px; text-align: center;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+    .kpi-val span { color: var(--accent); font-size: 15px; }
+    .kpi-lbl { font-size: 12.5px; color: var(--text-inv-muted); margin-top: 4px; }
+
+    /* Sections */
+    section { padding: 80px 0; }
+    section.soft { background: var(--surface-soft); border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+    .sec-head { text-align: center; max-width: 680px; margin: 0 auto 44px; }
+    .sec-tag {
+      display: inline-block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--brand); background: #eef2ff; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .sec-head h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+    .sec-head p { color: var(--text-muted); font-size: 15px; }
+
+    /* Interactive Gallery */
+    .gallery-tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px;
+    }
+    .g-tab {
+      padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border-light); background: #fff; color: var(--text-muted);
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .g-tab:hover { border-color: #c7d2fe; color: var(--brand); }
+    .g-tab.active {
+      background: var(--brand); color: #fff; border-color: var(--brand);
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.55);
+    }
+    .gallery-stage {
+      background: #0b1120; border-radius: 18px; padding: 14px;
+      border: 1px solid #1e293b; box-shadow: var(--shadow-lg);
+    }
+    .stage-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 10px 12px; color: #94a3b8; font-size: 12.5px;
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dots i:nth-child(1) { background: #ef4444; }
+    .dots i:nth-child(2) { background: #f59e0b; }
+    .dots i:nth-child(3) { background: #22c55e; }
+    .stage-img-wrap {
+      border-radius: 11px; overflow: hidden; background: #fff; cursor: zoom-in; position: relative;
+    }
+    .stage-img-wrap img { width: 100%; display: block; }
+    .stage-caption {
+      padding: 14px 8px 4px; color: #cbd5e1; font-size: 13.5px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+
+    /* Feature Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius);
+      padding: 24px; transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -18px rgba(15,23,42,0.18); border-color: #c7d2fe; }
+    .card-icon {
+      width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 14px; background: #eef2ff;
+    }
+    .card h3 { font-size: 16.5px; font-weight: 750; margin-bottom: 8px; }
+    .card p { font-size: 13.5px; color: var(--text-muted); }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto; background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius);
+      box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.1);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border-light); }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    tr:last-child td { border-bottom: none; }
+    th.hl, td.hl { background: #eef2ff; color: #312e81; font-weight: 700; }
+
+    /* Benchmarks */
+    .bench-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .bench {
+      background: var(--bg-card); color: #fff; border-radius: var(--radius); padding: 22px;
+      border: 1px solid var(--border-dark);
+    }
+    .bench-title { font-size: 13px; color: #a5b4fc; font-weight: 700; margin-bottom: 6px; }
+    .bench-num { font-size: 32px; font-weight: 850; color: #6ee7b7; }
+    .bench-desc { font-size: 12.5px; color: #94a3b8; margin-top: 6px; }
+    .bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.1); margin-top: 14px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #6366f1, #10b981); }
+
+    /* License & Open-Core */
+    .lic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .lic-card {
+      border-radius: var(--radius); padding: 28px; border: 1px solid var(--border-light); background: #fff;
+    }
+    .lic-card.ok { border-top: 4px solid var(--accent); }
+    .lic-card.no { border-top: 4px solid var(--amber); background: #fffbeb; border-color: #fde68a; }
+    .lic-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .lic-card ul { list-style: none; space-y: 8px; font-size: 14px; color: #334155; }
+    .lic-card li { padding: 6px 0; display: flex; gap: 9px; align-items: flex-start; }
+
+    /* Footer */
+    footer {
+      background: var(--bg); color: var(--text-inv-muted); padding: 44px 0;
+      border-top: 1px solid var(--border-dark); font-size: 13px;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+    .footer-links a:hover { color: #fff; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.88);
+      display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; box-shadow: 0 25px 70px rgba(0,0,0,0.6); }
+
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .bento, .bench-grid, .lic-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-badge">墨</span>
+        <span>墨格 InkGrid</span>
+      </a>
+      <div class="nav-links">
+        <a href="#showcase">界面预览</a>
+        <a href="#features">核心能力</a>
+        <a href="#benchmarks">性能实测</a>
+        <a href="#compare">竞品对比</a>
+        <a href="#license">开源协议</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-ghost" href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">Gitee</a>
+        <a class="btn btn-primary" href="https://github.com/tokeny-ai/inkgrid/releases" target="_blank" rel="noopener">立即体验</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container hero-center">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        v0.1.0 正式开源 · 纯 Go 单二进制 · 零 Headless Chrome
+      </div>
+      <h1>
+        新一代<span class="grad">中国式复杂报表</span><br/>
+        与毫米级单据套打引擎
+      </h1>
+      <p class="lead">
+        一个约 22MB 的单二进制文件，同时搞定 DAG 父子格交叉报表、0.1mm 精准套打、39+ 行业模板市场、Excel 一键批量出单、透明电子红章、开源静默打印与 AI 报表智能体。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">⭐ GitHub Star 支持</a>
+        <a class="btn btn-ghost" href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">🇨🇳 Gitee 国内镜像</a>
+        <a class="btn btn-ghost" href="#showcase">查看高清界面截图</a>
+      </div>
+
+      <div class="cmd-box">
+        <code id="quickCmd">git clone https://github.com/tokeny-ai/inkgrid.git &amp;&amp; cd inkgrid &amp;&amp; go run ./cmd/inkgrid -addr :8080</code>
+        <button class="cmd-copy" onclick="copyCmd(this)">复制命令</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val">22.9 <span>ms</span></div>
+          <div class="kpi-lbl">纯 Go 矢量中文 PDF 生成耗时</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">195 <span>ms</span></div>
+          <div class="kpi-lbl">10,000 行父子格明细扩展耗时</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">39<span>+</span></div>
+          <div class="kpi-lbl">覆盖 10 大行业开源模板市场</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">0 <span>MB</span></div>
+          <div class="kpi-lbl">Headless Chrome / JVM 依赖</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Product Screenshot Showcase -->
+  <section id="showcase">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">Interactive Showcase</span>
+        <h2>开箱即用的企业级可视化工作台</h2>
+        <p>点击下方标签切换核心模块实拍截图，点击画面可高清放大查看细节</p>
+      </div>
+
+      <div class="gallery-tabs" id="galleryTabs">
+        <button class="g-tab active" data-idx="0">1. 中式报表预览与导出</button>
+        <button class="g-tab" data-idx="1">2. 毫米级套打设计器 &amp; 右键菜单</button>
+        <button class="g-tab" data-idx="2">3. 39+ 行业模板市场</button>
+        <button class="g-tab" data-idx="3">4. AI 报表智能体</button>
+        <button class="g-tab" data-idx="4">5. Excel 一键批量套打 PDF</button>
+        <button class="g-tab" data-idx="5">6. 多租户工作台 &amp; API 密钥</button>
+      </div>
+
+      <div class="gallery-stage">
+        <div class="stage-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span id="stageTitle">墨格 InkGrid Studio — 中国式复杂交叉表与斜线表头实时矢量预览</span>
+          <span>点击图片放大</span>
+        </div>
+        <div class="stage-img-wrap" onclick="openLightbox()">
+          <img id="stageImg" src="./images/01-studio-preview.png" alt="墨格 InkGrid 界面截图" />
+        </div>
+        <div class="stage-caption">
+          <span id="stageDesc">支持双向父子格动态展开、多分区斜线表头、红绿条件高亮、固定行补空行、RMB() 中文大写金额与一键导出矢量 PDF / 原生 Excel。</span>
+          <a href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener" style="color:#a5b4fc;font-weight:600;">查看源码 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Bento -->
+  <section id="features" class="soft">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">Core Capabilities</span>
+        <h2>一套引擎，覆盖中国企业 99% 报表与打印刚需</h2>
+        <p>摒弃臃肿的浏览器截图与老旧 JVM 依赖，用现代 Go + React 架构重塑国产开源报表体验</p>
+      </div>
+
+      <div class="bento">
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>中国式 DAG 父子格 &amp; 交叉表</h3>
+          <p>完整支持左父格/上父格拓扑展开、自由交叉汇总、斜线表头、固定行补空行、分页合计（<code>PAGE_SUM</code>）、承前过次与纯 Go 矢量图表。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📐</div>
+          <h3>0.1mm 毫米级单据套打</h3>
+          <p>真实毫米标尺、扫描底图辅助对位、镂空外框穿透点选、组件图层树、完整右键菜单、矢量 Code128 条码/二维码与纯 Go 透明电子红章叠印。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏪</div>
+          <h3>39+ 行业模板市场</h3>
+          <p>覆盖财务票据、进销存、物流面单、制造 MES、经营分析、人力行政、医疗 HIS、零售热敏小票、红头公文与教育教务，实时矢量缩略图一键安装。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📑</div>
+          <h3>Excel / CSV 一键批量套打</h3>
+          <p>一键导出防乱码示例 CSV，上传 <code>.xlsx/.csv</code> 自动映射字段，百行单据毫秒级合并输出为共享中文字体子集的多页矢量 PDF。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🤖</div>
+          <h3>多步工具调用 AI 智能体</h3>
+          <p>内置 6 大工具（模板解析、SQL 探查、只读查数、建表改表、电子红章、PDF 沙箱校验），零 API Key 可体验内置技能，支持 BYOK 接 DeepSeek/千问/GPT/Ollama。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🖨️</div>
+          <h3>开源静默直打（替代 Lodop）</h3>
+          <p>附带跨平台 <code>inkgrid-agent</code>（仅 6MB），打通针式三联单、热敏小票机与标签机的无弹窗静默打印，支持每台打印机独立 X/Y 毫米偏移校准。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section id="benchmarks">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">Real Benchmarks</span>
+        <h2>纯 Go 无头矢量渲染，快出一个数量级</h2>
+        <p>内置 TrueType CJK 字体精确字宽排版与自动子集化，所见即所得，告别字体错位与 OOM</p>
+      </div>
+
+      <div class="bench-grid">
+        <div class="bench">
+          <div class="bench-title">POC-1 · 父子格大规模扩展</div>
+          <div class="bench-num">195 ms</div>
+          <div class="bench-desc">10,000 行明细（50,000 单元格 + ROW_NUM + 公式 + SUM + RMB）一次性拓扑展开计算完成。</div>
+          <div class="bar"><i style="width:94%"></i></div>
+        </div>
+        <div class="bench">
+          <div class="bench-title">POC-2 · 矢量中文 PDF 输出</div>
+          <div class="bench-num">22.9 ms</div>
+          <div class="bench-desc">100×150mm 电子面单（矢量 Code128 + QRCode + 中文字体子集）体积仅 46.7 KB；批量 3 页合单仅 29 ms。</div>
+          <div class="bar"><i style="width:98%"></i></div>
+        </div>
+        <div class="bench">
+          <div class="bench-title">POC-3 · 原生 Excel (.xlsx)</div>
+          <div class="bench-num">290.8 ms</div>
+          <div class="bench-desc">10,000 行带合并单元格、会计千分位格式、边框样式与重复标题行直接导出，体积仅 254.9 KB。</div>
+          <div class="bar"><i style="width:91%"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison -->
+  <section id="compare" class="soft">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">Comparison</span>
+        <h2>与主流报表/打印方案对比</h2>
+        <p>面向现代微服务与企业级业务系统，兼顾研发集成效率与交付成本</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>传统商业报表</th>
+              <th>传统 Java 开源报表</th>
+              <th>Headless Chrome 方案</th>
+              <th class="hl">墨格 InkGrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>部署形态与内存</strong></td>
+              <td>重型 JVM 集群</td>
+              <td>强绑定 SpringBoot</td>
+              <td>Node + 400MB Chrome（1.5GB+）</td>
+              <td class="hl">纯 Go 单二进制（~22MB / ~35MB 内存）</td>
+            </tr>
+            <tr>
+              <td><strong>中国式复杂报表</strong></td>
+              <td>强（商业授权 10 万+）</td>
+              <td>部分支持 / 已停更</td>
+              <td>无原生父子格</td>
+              <td class="hl">完整 DAG 父子格 + 交叉表 + 补空行 + RMB()</td>
+            </tr>
+            <tr>
+              <td><strong>毫米级套打体验</strong></td>
+              <td>有</td>
+              <td>基础</td>
+              <td>极差（HTML 像素漂移）</td>
+              <td class="hl">0.1mm 坐标 + 镂空框穿透 + 组件树 + 右键菜单</td>
+            </tr>
+            <tr>
+              <td><strong>跨语言嵌入集成</strong></td>
+              <td>iframe 为主</td>
+              <td>强绑定 Java</td>
+              <td>HTTP API</td>
+              <td class="hl">Web Components SDK + Push JSON 无状态 API</td>
+            </tr>
+            <tr>
+              <td><strong>开源协议</strong></td>
+              <td>闭源商业</td>
+              <td>GPL-3.0 / 停更</td>
+              <td>LGPL / 商业</td>
+              <td class="hl">Apache-2.0（附加禁止第三方 SaaS 条款）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- License & Open-Core -->
+  <section id="license">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-tag">Open Source License</span>
+        <h2>清晰友好的开源协议边界</h2>
+        <p>基于 Apache License 2.0，保护开发者自由商用与企业私有化落地，同时防止第三方照搬部署公有云 SaaS</p>
+      </div>
+
+      <div class="lic-grid">
+        <div class="lic-card ok">
+          <h3>✅ 永久免费允许</h3>
+          <ul>
+            <li><span>✔</span><span>企业/组织内部自建自用的复杂报表、财务凭证与单据套打系统</span></li>
+            <li><span>✔</span><span>嵌入集成至面向单一终端客户私有化交付的 ERP / WMS / MES / OA / HIS 商业项目</span></li>
+            <li><span>✔</span><span>个人学习、学术研究、二次开发修改与向开源社区提交 PR</span></li>
+            <li><span>✔</span><span>配合开源本地打印代理 <code>inkgrid-agent</code> 免费实现零水印静默打印</span></li>
+          </ul>
+        </div>
+        <div class="lic-card no">
+          <h3>⚠️ 需商业授权（禁止未经授权）</h3>
+          <ul>
+            <li><span>✕</span><span><strong>禁止部署为 SaaS 对外提供服务</strong>：不得面向第三方公众或外部企业部署多租户云平台、在线套打站点或远程渲染 API 服务（无论免费或收费）</span></li>
+            <li><span>✕</span><span><strong>保留品牌与版权标识</strong>：未经授权不得移除或替换墨格（InkGrid）版权声明与协议文件</span></li>
+            <li><span>★</span><span>如需 SaaS 运营授权、白标 OEM 定制或企业级专属 SLA 支持，请通过 Gitee 仓库联系作者</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:#fff;">墨格 InkGrid</strong> · 开源中国式复杂报表与毫米级单据套打引擎<br/>
+        <span>Licensed under InkGrid Open Source License (Modified Apache-2.0, No-SaaS)</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tokeny-ai/inkgrid" target="_blank" rel="noopener">Gitee</a>
+        <a href="https://github.com/tokeny-ai/inkgrid/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+        <a href="https://github.com/tokeny-ai/inkgrid/tree/main/docs" target="_blank" rel="noopener">设计文档</a>
+        <a href="https://github.com/tokeny-ai/inkgrid/issues" target="_blank" rel="noopener">反馈 Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="放大预览" />
+  </div>
+
+  <script>
+    const slides = [
+      {
+        src: './images/01-studio-preview.png',
+        title: '墨格 InkGrid Studio — 中国式复杂交叉表与斜线表头实时矢量预览',
+        desc: '支持双向父子格动态展开、多分区斜线表头、红绿条件高亮、固定行补空行、RMB() 中文大写金额与一键导出矢量 PDF / 原生 Excel。'
+      },
+      {
+        src: './images/02-form-designer.png',
+        title: '毫米级套打设计器 — 组件树、镂空外框穿透点选与完整右键菜单',
+        desc: '精确到 0.1mm 的物理标尺画布，自动锁定外框并支持内部穿透点击，提供可检索组件树、就地双击编辑、空白画布右键插组件与全局 Ctrl+Z 撤销。'
+      },
+      {
+        src: './images/03-marketplace.png',
+        title: '39+ 行业开源模板市场 — 10 大行业实时矢量缩略图一键安装',
+        desc: '内置财务票据、进销存、物流面单、制造 MES、经营分析、医疗 HIS、零售热敏小票与红头公文模板，秒搜预览 PDF 并一键安装二开。'
+      },
+      {
+        src: './images/04-ai-agent.png',
+        title: 'AI 报表智能体 — 6 大工具自主规划建表、改表、加红章与 PDF 校验',
+        desc: '零 API Key 即可体验内置自主技能，接入 DeepSeek / 通义千问 / OpenAI / Ollama 后支持全自由多轮对话与单据识图套打。'
+      },
+      {
+        src: './images/05-excel-batch.png',
+        title: 'Excel / CSV 一键批量套打 — 3 页电子面单合单 PDF 仅耗时 29ms',
+        desc: '一键导出模板示例 CSV，拖拽上传 .xlsx / .csv 自动映射字段并预览数据，一键合并输出共享字体子集的多页矢量 PDF 直接打印。'
+      },
+      {
+        src: './images/06-saas-console.png',
+        title: '多租户工作空间控制台 — API Key 签发、RPM 限流与毫秒级审计流水',
+        desc: '支持多工作空间数据强隔离、ig_live_xxx 密钥签发与吊销、cURL/Node/Go 代码即拷即用、月度配额进度与每次渲染耗时实时追踪。'
+      }
+    ];
+
+    let curIdx = 0;
+    const tabs = document.querySelectorAll('#galleryTabs .g-tab');
+    const stageImg = document.getElementById('stageImg');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageDesc = document.getElementById('stageDesc');
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        curIdx = idx;
+        tabs.forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+        stageImg.src = slides[idx].src;
+        stageTitle.textContent = slides[idx].title;
+        stageDesc.textContent = slides[idx].desc;
+      });
+    });
+
+    function openLightbox() {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lightboxImg').src = slides[curIdx].src;
+      lb.classList.add('open');
+    }
+
+    function copyCmd(btn) {
+      const txt = document.getElementById('quickCmd').textContent;
+      navigator.clipboard?.writeText(txt);
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => { btn.textContent = '复制命令'; }, 1800);
+    }
+  </script>
+</body>
+</html>

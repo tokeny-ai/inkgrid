@@ -1,0 +1,33 @@
+# Compiled binaries
+/bin/
+/build/
+*.exe
+*.dll
+*.so
+*.dylib
+/inkgrid
+/inkgrid-agent
+
+# Runtime SQLite database, secrets, uploads & logs (NEVER commit!)
+/data/
+*.db
+*.db-wal
+*.db-shm
+.secret.key
+.master_key
+*.log
+
+# Frontend dependencies & caches
+web/node_modules/
+web/.vite/
+web/dist/
+
+# Environment & IDE files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

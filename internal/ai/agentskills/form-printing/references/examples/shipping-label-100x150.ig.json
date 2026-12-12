@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "form",
+  "name": "快递电子面单（100×150mm 热敏标签）",
+  "description": "热敏 100×150mm 标签：大字三段码、Code128 运单号条码（带可读文字）、收寄件人信息与手机号脱敏、追踪二维码；有代收货款时才打印 COD 标记",
+  "pageSetup": {
+    "paper": "LABEL_100_150",
+    "margins": { "top": 0, "right": 0, "bottom": 0, "left": 0 }
+  },
+  "datasets": [
+    {
+      "name": "waybill",
+      "type": "push",
+      "sampleData": [
+        {
+          "carrier": "墨格极速达", "service": "次日达", "route": "021-E08-312", "waybillNo": "IG8826120309412",
+          "receiver": "林知远", "recvPhone": "13918886621", "recvAddr": "上海市徐汇区漕河泾开发区桂平路 418 号 A 座 1206 室",
+          "sender": "华南智能中心仓", "sendPhone": "13500112233", "sendAddr": "广东省深圳市宝安区机场南物流园 B3 栋",
+          "goods": "工业控制模块 ×2（易碎）", "weight": 2.45, "cod": 1280, "orderNo": "WMS-OUT-20261203-042"
+        }
+      ]
+    }
+  ],
+  "styles": {
+    "info": { "fontSize": 9, "valign": "top", "wrap": true, "lineHeight": 1.3 }
+  },
+  "form": {
+    "elements": [
+      { "id": "frame", "kind": "rect", "xMm": 2, "yMm": 2, "widthMm": 96, "heightMm": 146, "lineWidthMm": 0.4, "strokeColor": "#000000" },
+      { "id": "carrier", "kind": "text", "xMm": 4, "yMm": 4, "widthMm": 50, "heightMm": 8, "value": "${waybill.carrier}", "style": { "fontSize": 14, "bold": true, "valign": "middle" } },
+      { "id": "service", "kind": "text", "xMm": 56, "yMm": 4, "widthMm": 40, "heightMm": 8, "value": "${waybill.service}", "style": { "fontSize": 11, "bold": true, "align": "right", "valign": "middle" } },
+      { "id": "l1", "kind": "line", "xMm": 2, "yMm": 14, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.4 },
+      { "id": "route", "kind": "text", "xMm": 4, "yMm": 15.5, "widthMm": 92, "heightMm": 13, "value": "${waybill.route}", "style": { "fontSize": 24, "bold": true, "align": "center", "valign": "middle" } },
+      { "id": "l2", "kind": "line", "xMm": 2, "yMm": 30, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.4 },
+      { "id": "barcode", "kind": "barcode", "xMm": 8, "yMm": 32, "widthMm": 84, "heightMm": 20, "barcodeFormat": "code128", "value": "${waybill.waybillNo}", "showText": true },
+      { "id": "l3", "kind": "line", "xMm": 2, "yMm": 54, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.3 },
+      { "id": "recv_tag", "kind": "rect", "xMm": 4, "yMm": 57, "widthMm": 8, "heightMm": 8, "fillColor": "#000000" },
+      { "id": "recv_mark", "kind": "text", "xMm": 4, "yMm": 57, "widthMm": 8, "heightMm": 8, "zIndex": 2, "value": "收", "style": { "fontSize": 11, "bold": true, "align": "center", "valign": "middle", "color": "#FFFFFF" } },
+      { "id": "recv_name", "kind": "text", "xMm": 14, "yMm": 56.5, "widthMm": 82, "heightMm": 6, "value": "${waybill.receiver}　${MASK_PHONE(waybill.recvPhone)}", "style": { "fontSize": 11, "bold": true, "valign": "middle" } },
+      { "id": "recv_addr", "kind": "text", "xMm": 14, "yMm": 63, "widthMm": 82, "heightMm": 12, "value": "${waybill.recvAddr}", "styleRef": "info", "style": { "fontSize": 9.5 } },
+      { "id": "l4", "kind": "line", "xMm": 2, "yMm": 77, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.25, "lineStyle": "dashed" },
+      { "id": "send", "kind": "text", "xMm": 4, "yMm": 79, "widthMm": 92, "heightMm": 11, "value": "寄：${waybill.sender}　${MASK_PHONE(waybill.sendPhone)}\n${waybill.sendAddr}", "styleRef": "info", "style": { "fontSize": 8, "color": "#334155" } },
+      { "id": "l5", "kind": "line", "xMm": 2, "yMm": 92, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.3 },
+      { "id": "goods", "kind": "text", "xMm": 4, "yMm": 94, "widthMm": 62, "heightMm": 16, "value": "托寄物：${waybill.goods}\n计费重量：${waybill.weight} kg\n订单号：${waybill.orderNo}", "styleRef": "info", "style": { "fontSize": 8.5 } },
+      { "id": "track_qr", "kind": "qrcode", "xMm": 70, "yMm": 94, "widthMm": 26, "heightMm": 26, "value": "https://track.example.com/${waybill.waybillNo}", "ecLevel": "M" },
+      { "id": "cod_box", "kind": "rect", "xMm": 4, "yMm": 112, "widthMm": 62, "heightMm": 9, "lineWidthMm": 0.5, "visibleWhen": "waybill.cod > 0" },
+      { "id": "cod", "kind": "text", "xMm": 5, "yMm": 112, "widthMm": 60, "heightMm": 9, "value": "代收货款 COD ¥${FORMAT_NUM(waybill.cod, '#,##0.00')}", "visibleWhen": "waybill.cod > 0", "style": { "fontSize": 10, "bold": true, "valign": "middle" } },
+      { "id": "l6", "kind": "line", "xMm": 2, "yMm": 124, "widthMm": 96, "heightMm": 0, "lineWidthMm": 0.3 },
+      { "id": "sign", "kind": "text", "xMm": 4, "yMm": 127, "widthMm": 92, "heightMm": 12, "value": "签收人：____________　日期：____年__月__日\n请当面验视外包装完好后签收", "styleRef": "info", "style": { "fontSize": 8, "color": "#475569" } },
+      { "id": "waybill_small", "kind": "text", "xMm": 4, "yMm": 141, "widthMm": 92, "heightMm": 5, "value": "运单号 ${waybill.waybillNo}", "style": { "fontSize": 7.5, "align": "right", "color": "#475569" } }
+    ]
+  }
+}

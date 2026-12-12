@@ -1,0 +1,107 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "grid",
+  "name": "区域销售明细表（分组小计 + 页小计）",
+  "description": "A4 纵向清单报表：按区域分组，组内按客户排序，每组一行小计；页脚本页小计，末页总计与人民币大写；金额 ≥ 10 万标红",
+  "pageSetup": {
+    "paper": "A4",
+    "orientation": "portrait",
+    "margins": { "top": 15, "right": 12, "bottom": 15, "left": 12 }
+  },
+  "parameters": [
+    { "name": "startDate", "label": "开始日期", "type": "date", "defaultValue": "2026-11-01" },
+    { "name": "endDate", "label": "结束日期", "type": "date", "defaultValue": "2026-11-30" }
+  ],
+  "datasets": [
+    {
+      "name": "sales",
+      "type": "push",
+      "sampleData": [
+        { "region": "华东", "customer": "上海申江精密机械", "product": "伺服电机 750W", "qty": 40, "price": 2480 },
+        { "region": "华东", "customer": "杭州云栖智造", "product": "行星减速机 1:10", "qty": 25, "price": 760.5 },
+        { "region": "华东", "customer": "苏州工业园区华芯", "product": "光电传感器 E3X", "qty": 120, "price": 185 },
+        { "region": "华东", "customer": "上海申江精密机械", "product": "编码器电缆 5m", "qty": 80, "price": 95 },
+        { "region": "华南", "customer": "深圳南山创新科技", "product": "伺服电机 1kW", "qty": 30, "price": 3260 },
+        { "region": "华南", "customer": "广州番禺电子", "product": "PLC 控制模块", "qty": 12, "price": 4580 },
+        { "region": "华南", "customer": "深圳南山创新科技", "product": "触摸屏 10 寸", "qty": 18, "price": 1980 },
+        { "region": "华北", "customer": "北京亦庄智能装备", "product": "伺服驱动器 2kW", "qty": 22, "price": 5120 },
+        { "region": "华北", "customer": "天津滨海重工", "product": "行星减速机 1:20", "qty": 16, "price": 880 },
+        { "region": "华北", "customer": "北京亦庄智能装备", "product": "光栅尺 500mm", "qty": 10, "price": 2350 }
+      ]
+    }
+  ],
+  "styles": {
+    "title": { "fontSize": 16, "bold": true, "align": "center", "valign": "middle" },
+    "meta": { "fontSize": 8.5, "align": "left", "valign": "middle", "color": "#475569" },
+    "metaR": { "extends": "meta", "align": "right" },
+    "th": { "fontSize": 9, "bold": true, "align": "center", "valign": "middle", "bgColor": "#F1F5F9", "border": { "all": { "width": 0.3, "color": "#0F172A" } } },
+    "td": { "fontSize": 9, "align": "left", "valign": "middle", "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "tdC": { "extends": "td", "align": "center" },
+    "num": { "extends": "td", "align": "right", "format": "#,##0" },
+    "money": { "extends": "td", "align": "right", "format": "#,##0.00" },
+    "grp": { "extends": "td", "align": "center", "bold": true, "bgColor": "#F8FAFC" },
+    "sub": { "extends": "td", "bold": true, "align": "right", "bgColor": "#F8FAFC" },
+    "subM": { "extends": "sub", "format": "#,##0.00" },
+    "page": { "extends": "td", "align": "left", "color": "#334155" },
+    "pageM": { "extends": "td", "align": "right", "format": "#,##0.00", "color": "#334155" },
+    "sum": { "fontSize": 9.5, "bold": true, "align": "left", "valign": "middle", "bgColor": "#EFF6FF", "border": { "all": { "width": 0.3, "color": "#0F172A" } } },
+    "sumM": { "extends": "sum", "align": "right", "format": "¥#,##0.00" }
+  },
+  "grid": {
+    "columns": [
+      { "widthMm": 12 }, { "widthMm": 20 }, { "widthMm": 46 }, { "widthMm": 40 },
+      { "widthMm": 18 }, { "widthMm": 22 }, { "widthMm": 28 }
+    ],
+    "rows": [
+      { "heightMm": 12, "band": "reportHeader" },
+      { "heightMm": 7, "band": "reportHeader" },
+      { "heightMm": 8, "band": "pageHeader" },
+      { "heightMm": 7, "band": "detail" },
+      { "heightMm": 7, "band": "detail" },
+      { "heightMm": 7, "band": "pageFooter" },
+      { "heightMm": 8, "band": "reportFooter" },
+      { "heightMm": 7, "band": "reportFooter" }
+    ],
+    "cells": [
+      { "row": 0, "col": 0, "colSpan": 7, "kind": "text", "value": "2026 年 11 月区域销售明细表", "styleRef": "title" },
+      { "row": 1, "col": 0, "colSpan": 4, "kind": "text", "value": "统计期间：${startDate} 至 ${endDate}", "styleRef": "meta" },
+      { "row": 1, "col": 4, "colSpan": 3, "kind": "text", "value": "单位：人民币元", "styleRef": "metaR" },
+
+      { "row": 2, "col": 0, "kind": "text", "value": "序号", "styleRef": "th" },
+      { "row": 2, "col": 1, "kind": "text", "value": "区域", "styleRef": "th" },
+      { "row": 2, "col": 2, "kind": "text", "value": "客户", "styleRef": "th" },
+      { "row": 2, "col": 3, "kind": "text", "value": "产品", "styleRef": "th" },
+      { "row": 2, "col": 4, "kind": "text", "value": "数量", "styleRef": "th" },
+      { "row": 2, "col": 5, "kind": "text", "value": "单价", "styleRef": "th" },
+      { "row": 2, "col": 6, "kind": "text", "value": "金额", "styleRef": "th" },
+
+      { "row": 3, "col": 0, "kind": "formula", "formula": "=ROW_NUM()", "leftParent": "C4", "styleRef": "tdC" },
+      { "row": 3, "col": 1, "kind": "field", "binding": { "dataset": "sales", "field": "region", "mode": "group" }, "expand": "down", "styleRef": "grp" },
+      { "row": 3, "col": 2, "kind": "field", "binding": { "dataset": "sales", "field": "customer", "mode": "list", "sort": [{ "field": "customer", "dir": "asc" }] }, "expand": "down", "styleRef": "td" },
+      { "row": 3, "col": 3, "kind": "field", "binding": { "dataset": "sales", "field": "product" }, "styleRef": "td" },
+      { "row": 3, "col": 4, "kind": "field", "binding": { "dataset": "sales", "field": "qty" }, "styleRef": "num" },
+      { "row": 3, "col": 5, "kind": "field", "binding": { "dataset": "sales", "field": "price" }, "styleRef": "money" },
+      { "row": 3, "col": 6, "kind": "formula", "formula": "=E4 * F4", "styleRef": "money",
+        "conditionalStyles": [ { "when": "value >= 100000", "style": { "color": "#DC2626", "bold": true } } ] },
+
+      { "row": 4, "col": 0, "kind": "text", "value": "", "leftParent": "B4", "styleRef": "td" },
+      { "row": 4, "col": 2, "colSpan": 2, "kind": "formula", "formula": "=B4 + \" 小计（\" + COUNT(C4) + \" 笔）\"", "leftParent": "B4", "styleRef": "sub" },
+      { "row": 4, "col": 4, "kind": "formula", "formula": "=SUM(E4)", "leftParent": "B4", "styleRef": "sub" },
+      { "row": 4, "col": 5, "kind": "text", "value": "", "leftParent": "B4", "styleRef": "sub" },
+      { "row": 4, "col": 6, "kind": "formula", "formula": "=SUM(G4)", "leftParent": "B4", "styleRef": "subM" },
+
+      { "row": 5, "col": 0, "colSpan": 4, "kind": "text", "value": "本页小计（第 ${PAGE_NUM()} / ${TOTAL_PAGES()} 页）", "styleRef": "page" },
+      { "row": 5, "col": 4, "kind": "formula", "formula": "=PAGE_SUM(E4)", "styleRef": "pageM", "style": { "format": "#,##0" } },
+      { "row": 5, "col": 5, "kind": "text", "value": "", "styleRef": "page" },
+      { "row": 5, "col": 6, "kind": "formula", "formula": "=PAGE_SUM(G4)", "styleRef": "pageM" },
+
+      { "row": 6, "col": 0, "colSpan": 4, "kind": "formula", "formula": "=\"合计人民币（大写）：\" + RMB(SUM(G4))", "styleRef": "sum" },
+      { "row": 6, "col": 4, "kind": "formula", "formula": "=SUM(E4)", "styleRef": "sum", "style": { "align": "right", "format": "#,##0" } },
+      { "row": 6, "col": 5, "kind": "text", "value": "总计", "styleRef": "sum", "style": { "align": "center" } },
+      { "row": 6, "col": 6, "kind": "formula", "formula": "=SUM(G4)", "styleRef": "sumM" },
+
+      { "row": 7, "col": 0, "colSpan": 6, "kind": "formula", "formula": "=\"其中单笔金额 ≥ 5 万的大单：\" + G8 + \" 笔\"", "styleRef": "page" },
+      { "row": 7, "col": 6, "kind": "field", "leftParent": "none", "binding": { "dataset": "sales", "field": "customer", "mode": "summary", "summaryOp": "count", "filter": "qty * price >= 50000" }, "emptyValue": "0", "styleRef": "page", "style": { "align": "right" } }
+    ]
+  }
+}

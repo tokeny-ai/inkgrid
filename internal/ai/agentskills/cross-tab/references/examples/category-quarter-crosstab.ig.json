@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "grid",
+  "name": "品类×季度销售交叉表（三斜线表头）",
+  "description": "纵向 品类→产品 两级分组、横向季度动态扩展；品类小计行、季度总计行、行合计与占比；三斜线表头；空交叉格显示“—”",
+  "pageSetup": {
+    "paper": "A4",
+    "orientation": "landscape",
+    "margins": { "top": 12, "right": 12, "bottom": 12, "left": 12 }
+  },
+  "datasets": [
+    {
+      "name": "sales",
+      "type": "push",
+      "sampleData": [
+        { "category": "工控电机", "product": "伺服电机 750W", "quarter": "2026 Q1", "amount": 428500 },
+        { "category": "工控电机", "product": "伺服电机 750W", "quarter": "2026 Q2", "amount": 512000.5 },
+        { "category": "工控电机", "product": "伺服电机 750W", "quarter": "2026 Q3", "amount": 489200 },
+        { "category": "工控电机", "product": "伺服电机 750W", "quarter": "2026 Q4", "amount": 635000 },
+        { "category": "工控电机", "product": "步进电机 57 系列", "quarter": "2026 Q1", "amount": 126000 },
+        { "category": "工控电机", "product": "步进电机 57 系列", "quarter": "2026 Q2", "amount": 98000 },
+        { "category": "工控电机", "product": "步进电机 57 系列", "quarter": "2026 Q4", "amount": 143500 },
+        { "category": "传感器", "product": "光电传感器", "quarter": "2026 Q1", "amount": 195000 },
+        { "category": "传感器", "product": "光电传感器", "quarter": "2026 Q2", "amount": 224000 },
+        { "category": "传感器", "product": "光电传感器", "quarter": "2026 Q3", "amount": 246500 },
+        { "category": "传感器", "product": "光电传感器", "quarter": "2026 Q4", "amount": 289000 },
+        { "category": "传感器", "product": "接近开关", "quarter": "2026 Q1", "amount": 86000 },
+        { "category": "传感器", "product": "接近开关", "quarter": "2026 Q2", "amount": 91500 },
+        { "category": "传感器", "product": "接近开关", "quarter": "2026 Q3", "amount": 102000 },
+        { "category": "传感器", "product": "接近开关", "quarter": "2026 Q4", "amount": 118000 },
+        { "category": "控制器", "product": "PLC 控制模块", "quarter": "2026 Q1", "amount": 352000 },
+        { "category": "控制器", "product": "PLC 控制模块", "quarter": "2026 Q2", "amount": 389000 },
+        { "category": "控制器", "product": "PLC 控制模块", "quarter": "2026 Q3", "amount": 410000 },
+        { "category": "控制器", "product": "PLC 控制模块", "quarter": "2026 Q4", "amount": 495000 }
+      ]
+    }
+  ],
+  "styles": {
+    "title": { "fontSize": 16, "bold": true, "align": "center", "valign": "middle" },
+    "sub": { "fontSize": 8.5, "align": "right", "valign": "middle", "color": "#64748B" },
+    "th": { "fontSize": 9.5, "bold": true, "align": "center", "valign": "middle", "bgColor": "#EFF6FF", "color": "#1E3A8A", "border": { "all": { "width": 0.3, "color": "#1E293B" } } },
+    "grp": { "fontSize": 9.5, "bold": true, "align": "center", "valign": "middle", "bgColor": "#F8FAFC", "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "item": { "fontSize": 9, "align": "left", "valign": "middle", "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "money": { "fontSize": 9, "align": "right", "valign": "middle", "format": "#,##0.00", "border": { "all": { "width": 0.2, "color": "#475569" } } },
+    "rowSum": { "extends": "money", "bold": true, "bgColor": "#F8FAFC" },
+    "pct": { "extends": "money", "format": "0.0%", "color": "#0369A1" },
+    "subtotal": { "extends": "money", "bold": true, "bgColor": "#F1F5F9" },
+    "subtotalL": { "extends": "subtotal", "align": "center", "format": "" },
+    "subPct": { "extends": "subtotal", "format": "0.0%" },
+    "total": { "fontSize": 9.5, "bold": true, "align": "right", "valign": "middle", "format": "#,##0.00", "bgColor": "#DBEAFE", "color": "#1E3A8A", "border": { "all": { "width": 0.3, "color": "#1E293B" } } },
+    "totalL": { "extends": "total", "align": "center", "format": "" },
+    "totalPct": { "extends": "total", "format": "0.0%" },
+    "rmb": { "fontSize": 9.5, "bold": true, "align": "left", "valign": "middle", "bgColor": "#F1F5F9", "border": { "all": { "width": 0.3, "color": "#1E293B" } } }
+  },
+  "grid": {
+    "columns": [
+      { "widthMm": 26 }, { "widthMm": 40 }, { "widthMm": 32 }, { "widthMm": 36 }, { "widthMm": 22 }
+    ],
+    "rows": [
+      { "heightMm": 12, "band": "reportHeader" },
+      { "heightMm": 7, "band": "reportHeader" },
+      { "heightMm": 14, "band": "pageHeader" },
+      { "heightMm": 8, "band": "detail" },
+      { "heightMm": 8, "band": "detail" },
+      { "heightMm": 9, "band": "reportFooter" },
+      { "heightMm": 9, "band": "reportFooter" }
+    ],
+    "pagination": { "repeatHorizontalHeaderCols": 2 },
+    "cells": [
+      { "row": 0, "col": 0, "colSpan": 5, "kind": "text", "value": "2026 年度品类 × 季度销售交叉汇总表", "styleRef": "title" },
+      { "row": 1, "col": 0, "colSpan": 5, "kind": "text", "value": "单位：人民币元　红字：< 10 万　绿字：≥ 40 万", "styleRef": "sub" },
+
+      { "row": 2, "col": 0, "colSpan": 2, "kind": "diagonal", "diagonal": { "titles": ["品类 / 产品", "销售额", "季度"] }, "styleRef": "th" },
+      { "row": 2, "col": 2, "kind": "field", "binding": { "dataset": "sales", "field": "quarter", "mode": "group", "sort": [{ "field": "quarter" }] }, "expand": "right", "styleRef": "th" },
+      { "row": 2, "col": 3, "kind": "text", "value": "年度合计", "styleRef": "th" },
+      { "row": 2, "col": 4, "kind": "text", "value": "占比", "styleRef": "th" },
+
+      { "row": 3, "col": 0, "kind": "field", "binding": { "dataset": "sales", "field": "category", "mode": "group" }, "expand": "down", "styleRef": "grp" },
+      { "row": 3, "col": 1, "kind": "field", "binding": { "dataset": "sales", "field": "product", "mode": "group" }, "expand": "down", "styleRef": "item" },
+      { "row": 3, "col": 2, "kind": "field", "binding": { "dataset": "sales", "field": "amount", "mode": "summary", "summaryOp": "sum" }, "emptyValue": "—", "styleRef": "money",
+        "conditionalStyles": [
+          { "when": "value < 100000", "style": { "color": "#DC2626" } },
+          { "when": "value >= 400000", "style": { "color": "#15803D", "bold": true } }
+        ] },
+      { "row": 3, "col": 3, "kind": "formula", "formula": "=SUM(C4)", "topParent": "none", "styleRef": "rowSum" },
+      { "row": 3, "col": 4, "kind": "formula", "formula": "=RATIO(D4, D4)", "topParent": "none", "styleRef": "pct" },
+
+      { "row": 4, "col": 1, "kind": "formula", "formula": "=A4 + \" 小计\"", "leftParent": "A4", "styleRef": "subtotalL" },
+      { "row": 4, "col": 2, "kind": "formula", "formula": "=SUM(C4)", "leftParent": "A4", "styleRef": "subtotal" },
+      { "row": 4, "col": 3, "kind": "formula", "formula": "=SUM(D4)", "leftParent": "A4", "topParent": "none", "styleRef": "subtotal" },
+      { "row": 4, "col": 4, "kind": "formula", "formula": "=SUM(E4)", "leftParent": "A4", "topParent": "none", "styleRef": "subPct" },
+
+      { "row": 5, "col": 0, "colSpan": 2, "kind": "text", "value": "季度总计", "styleRef": "totalL" },
+      { "row": 5, "col": 2, "kind": "formula", "formula": "=SUM(C4)", "leftParent": "none", "styleRef": "total" },
+      { "row": 5, "col": 3, "kind": "formula", "formula": "=SUM(D4)", "leftParent": "none", "topParent": "none", "styleRef": "total" },
+      { "row": 5, "col": 4, "kind": "formula", "formula": "=SUM(E4)", "leftParent": "none", "topParent": "none", "styleRef": "totalPct" },
+
+      { "row": 6, "col": 0, "colSpan": 5, "kind": "formula", "formula": "=\"年度销售总额（大写）：\" + RMB(SUM(D4))", "leftParent": "none", "topParent": "none", "styleRef": "rmb" }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+Copyright 2014-2026 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Copyright 2014-2026 Google LLC, with Reserved Font Name 'Noto'.
+
+This Font Software (InkGrid Sans SC Subset, derived from Google Noto Sans SC
+at static Regular wght=400 with Reserved Font Name replaced per SIL OFL-1.1
+Condition 3) is licensed under the SIL Open Font License, Version 1.1.
+Full license text is available at: https://openfontlicense.org

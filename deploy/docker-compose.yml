@@ -1,0 +1,17 @@
+services:
+  inkgrid:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: inkgrid/inkgrid:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - INKGRID_ADDR=:8080
+      - INKGRID_DATA_DIR=/app/data
+    volumes:
+      - inkgrid_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  inkgrid_data:

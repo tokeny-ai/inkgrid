@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "grid",
+  "name": "记账凭证（固定 5 行补空行 + 承前过次 + 人民币大写）",
+  "description": "针式二等分 241×140mm：每页固定 5 行分录，不足补带边框空行；第 2 页起首行“承前页”、非末页末行“过次页”；末页合计与人民币大写",
+  "pageSetup": {
+    "paper": "DOT_241_2",
+    "margins": { "top": 8, "right": 10, "bottom": 8, "left": 10 }
+  },
+  "datasets": [
+    {
+      "name": "voucher",
+      "type": "push",
+      "sampleData": [
+        { "company": "墨格科技（上海）有限公司", "wordNo": "记-0042", "date": "2026-12-03", "attachments": 6, "maker": "王思琪", "checker": "李明" }
+      ]
+    },
+    {
+      "name": "entries",
+      "type": "push",
+      "sampleData": [
+        { "summary": "收到华芯微电子项目首付款", "account": "1002 银行存款", "subAccount": "招商银行张江支行", "debit": 56500, "credit": null },
+        { "summary": "确认技术服务收入", "account": "6001 主营业务收入", "subAccount": "企业版授权收入", "debit": null, "credit": 53301.89 },
+        { "summary": "计提增值税销项税额", "account": "2221 应交税费", "subAccount": "应交增值税-销项税额", "debit": null, "credit": 3198.11 },
+        { "summary": "支付 11 月办公室租金", "account": "6602 管理费用", "subAccount": "租赁费", "debit": 18000, "credit": null },
+        { "summary": "支付 11 月办公室租金", "account": "1002 银行存款", "subAccount": "招商银行张江支行", "debit": null, "credit": 18000 },
+        { "summary": "报销差旅费", "account": "6602 管理费用", "subAccount": "差旅费", "debit": 2365.5, "credit": null },
+        { "summary": "报销差旅费", "account": "1001 库存现金", "subAccount": "", "debit": null, "credit": 2365.5 },
+        { "summary": "结转 11 月银行手续费", "account": "6603 财务费用", "subAccount": "手续费", "debit": 85, "credit": null },
+        { "summary": "结转 11 月银行手续费", "account": "1002 银行存款", "subAccount": "招商银行张江支行", "debit": null, "credit": 85 }
+      ]
+    }
+  ],
+  "styles": {
+    "title": { "fontFamily": "SimHei", "fontSize": 16, "bold": true, "align": "center", "valign": "middle" },
+    "meta": { "fontSize": 8.5, "align": "left", "valign": "middle", "color": "#334155" },
+    "metaR": { "extends": "meta", "align": "right" },
+    "th": { "fontSize": 9, "bold": true, "align": "center", "valign": "middle", "bgColor": "#F8FAFC", "border": { "all": { "width": 0.35, "color": "#0F172A" } } },
+    "td": { "fontSize": 9, "align": "left", "valign": "middle", "wrap": false, "shrinkToFit": true, "border": { "all": { "width": 0.2, "color": "#334155" } } },
+    "money": { "extends": "td", "align": "right", "format": "#,##0.00" },
+    "carry": { "extends": "td", "align": "center", "color": "#475569" },
+    "carryM": { "extends": "money", "color": "#475569" },
+    "sum": { "fontSize": 9, "bold": true, "align": "left", "valign": "middle", "bgColor": "#F1F5F9", "border": { "all": { "width": 0.35, "color": "#0F172A" } } },
+    "sumM": { "extends": "sum", "align": "right", "format": "¥#,##0.00" },
+    "sign": { "fontSize": 8.5, "align": "left", "valign": "middle", "color": "#475569" }
+  },
+  "grid": {
+    "columns": [ { "widthMm": 54 }, { "widthMm": 42 }, { "widthMm": 53 }, { "widthMm": 36 }, { "widthMm": 36 } ],
+    "rows": [
+      { "heightMm": 10, "band": "pageHeader" },
+      { "heightMm": 7, "band": "pageHeader" },
+      { "heightMm": 8, "band": "pageHeader" },
+      { "heightMm": 7, "band": "pageHeader" },
+      { "heightMm": 8, "band": "detail" },
+      { "heightMm": 7, "band": "pageFooter" },
+      { "heightMm": 8, "band": "reportFooter" },
+      { "heightMm": 7, "band": "pageFooter" }
+    ],
+    "pagination": { "fixedDetailRowsPerPage": 5, "padBlankRows": true, "blankRowTemplateRow": 4 },
+    "cells": [
+      { "row": 0, "col": 0, "colSpan": 5, "kind": "text", "value": "记　账　凭　证", "styleRef": "title" },
+      { "row": 1, "col": 0, "colSpan": 2, "kind": "text", "value": "核算单位：${voucher.company}", "styleRef": "meta" },
+      { "row": 1, "col": 2, "kind": "text", "value": "日期：${voucher.date}", "styleRef": "meta" },
+      { "row": 1, "col": 3, "colSpan": 2, "kind": "text", "value": "${voucher.wordNo}　附单据 ${voucher.attachments} 张　第 ${PAGE_NUM()}/${TOTAL_PAGES()} 页", "styleRef": "metaR" },
+
+      { "row": 2, "col": 0, "kind": "text", "value": "摘　要", "styleRef": "th" },
+      { "row": 2, "col": 1, "kind": "text", "value": "总账科目", "styleRef": "th" },
+      { "row": 2, "col": 2, "kind": "text", "value": "明细科目", "styleRef": "th" },
+      { "row": 2, "col": 3, "kind": "text", "value": "借方金额", "styleRef": "th" },
+      { "row": 2, "col": 4, "kind": "text", "value": "贷方金额", "styleRef": "th" },
+
+      { "row": 3, "col": 0, "colSpan": 3, "kind": "text", "value": "${PAGE_NUM() > 1 ? '承前页' : ''}", "styleRef": "carry" },
+      { "row": 3, "col": 3, "kind": "formula", "formula": "=IF(PAGE_NUM() > 1, BROUGHT_FORWARD(D5))", "styleRef": "carryM" },
+      { "row": 3, "col": 4, "kind": "formula", "formula": "=IF(PAGE_NUM() > 1, BROUGHT_FORWARD(E5))", "styleRef": "carryM" },
+
+      { "row": 4, "col": 0, "kind": "field", "binding": { "dataset": "entries", "field": "summary" }, "expand": "down", "styleRef": "td" },
+      { "row": 4, "col": 1, "kind": "field", "binding": { "dataset": "entries", "field": "account" }, "styleRef": "td" },
+      { "row": 4, "col": 2, "kind": "field", "binding": { "dataset": "entries", "field": "subAccount" }, "styleRef": "td" },
+      { "row": 4, "col": 3, "kind": "field", "binding": { "dataset": "entries", "field": "debit" }, "styleRef": "money" },
+      { "row": 4, "col": 4, "kind": "field", "binding": { "dataset": "entries", "field": "credit" }, "styleRef": "money" },
+
+      { "row": 5, "col": 0, "colSpan": 3, "kind": "text", "value": "${PAGE_NUM() < TOTAL_PAGES() ? '过次页' : ''}", "styleRef": "carry" },
+      { "row": 5, "col": 3, "kind": "formula", "formula": "=IF(PAGE_NUM() < TOTAL_PAGES(), CARRY_FORWARD(D5))", "styleRef": "carryM" },
+      { "row": 5, "col": 4, "kind": "formula", "formula": "=IF(PAGE_NUM() < TOTAL_PAGES(), CARRY_FORWARD(E5))", "styleRef": "carryM" },
+
+      { "row": 6, "col": 0, "colSpan": 3, "kind": "formula", "formula": "=\"合计（大写）：\" + RMB(SUM(D5))", "styleRef": "sum" },
+      { "row": 6, "col": 3, "kind": "formula", "formula": "=SUM(D5)", "styleRef": "sumM" },
+      { "row": 6, "col": 4, "kind": "formula", "formula": "=SUM(E5)", "styleRef": "sumM" },
+
+      { "row": 7, "col": 0, "colSpan": 5, "kind": "text", "value": "会计主管：周敏　　记账：吴磊　　出纳：陈芳　　审核：${voucher.checker}　　制单：${voucher.maker}", "styleRef": "sign" }
+    ]
+  }
+}

@@ -1,0 +1,558 @@
+import type { Template } from '../types';
+import type { SSEMessage } from './copilotSSE';
+
+/** Tool kinds the agent reports (`ai.tool_*` events); they pick the row icon. */
+export type ToolKind = 'skill' | 'script' | 'read' | 'edit' | 'check' | 'view' | 'data' | 'market' | 'tool';
+
+export type ProcessKind = 'thinking' | 'tool' | 'template_step' | 'verify' | 'compact' | 'notice';
+export type ProcessStatus = 'running' | 'done' | 'warning' | 'error';
+
+/** One finding of the server-side template check (aitpl.Finding). */
+export interface CheckFinding {
+  severity: string; // error | warning | info
+  code: string;
+  message: string;
+  refs?: string[];
+}
+
+export interface CheckSummary {
+  valid?: boolean;
+  score: number;
+  passed: boolean;
+  pages: number;
+  findings?: CheckFinding[];
+}
+
+/** A rendered page the agent looked at (`ai.preview`); only `thumbUrl` survives a reload. */
+export interface PagePreview {
+  page: number;
+  dataUrl?: string;
+  thumbUrl?: string;
+}
+
+export interface ProcessItem {
+  id: string;
+  kind: ProcessKind;
+  toolKind?: ToolKind;
+  title: string;
+  subtitle?: string;
+  status: ProcessStatus;
+  /** Streamed reasoning of a thinking row. */
+  bodyText?: string;
+  /** Stage labels when one call (a script) committed several template steps. */
+  chips?: string[];
+  /** Check issues (react_verify). */
+  issues?: string[];
+  /** Check findings with severity (template steps). */
+  findings?: CheckFinding[];
+  score?: number;
+  passed?: boolean;
+  pages?: number;
+  previews?: PagePreview[];
+  startedAt?: number;
+  durationMs?: number;
+}
+
+export type TimelineBlock =
+  | { id: string; kind: 'text'; text: string }
+  | { id: string; kind: 'process'; item: ProcessItem };
+
+export interface UsageMeta {
+  model?: string;
+  promptTokens?: number;
+  completionTokens?: number;
+  totalTokens?: number;
+  elapsedMs?: number;
+}
+
+/** The `ai.done` payload. */
+export interface DonePayload {
+  summary: string;
+  changed: boolean;
+  template?: Template;
+  check?: CheckSummary;
+  usage?: UsageMeta;
+  warnings?: string[];
+}
+
+/** Side effects of an event that the panel performs outside the transcript. */
+export type RunEffect =
+  | {
+      type: 'template_step';
+      stepIndex: number;
+      toolCallId: string;
+      stageLabel: string;
+      template: Template;
+      check?: CheckSummary;
+    }
+  | { type: 'preview'; rowId: string; page: number; dataUrl: string }
+  | { type: 'done'; payload: DonePayload }
+  | { type: 'error'; code?: string; message: string };
+
+interface ReasoningTrack {
+  text: string;
+  startedAt: number;
+  done: boolean;
+}
+
+/** Transcript of one agent run being built from its SSE events. */
+export interface RunState {
+  blocks: TimelineBlock[];
+  headline: string;
+  /** Model turn of the latest event that carried one (`ai.delta` has none of its own). */
+  currentTurn: number;
+  reasoning: Record<number, ReasoningTrack>;
+  /** Text characters streamed so far, and that count before each turn's first delta (for `ai.retry`). */
+  streamedChars: number;
+  textStartByTurn: Record<number, number>;
+  seq: number;
+}
+
+export function initialRunState(headline = ''): RunState {
+  return { blocks: [], headline, currentTurn: 1, reasoning: {}, streamedChars: 0, textStartByTurn: {}, seq: 0 };
+}
+
+function findItem(blocks: TimelineBlock[], id: string): ProcessItem | undefined {
+  for (const b of blocks) if (b.kind === 'process' && b.item.id === id) return b.item;
+  return undefined;
+}
+
+/** Replaces the process row `id` with `build(prev)`, or appends it when absent. */
+function upsertItem(
+  blocks: TimelineBlock[],
+  id: string,
+  build: (prev: ProcessItem | undefined) => ProcessItem,
+): TimelineBlock[] {
+  const idx = blocks.findIndex((b) => b.kind === 'process' && b.item.id === id);
+  if (idx < 0) return [...blocks, { id: `proc_${id}`, kind: 'process', item: build(undefined) }];
+  const next = blocks.slice();
+  const prev = (blocks[idx] as Extract<TimelineBlock, { kind: 'process' }>).item;
+  next[idx] = { id: blocks[idx].id, kind: 'process', item: build(prev) };
+  return next;
+}
+
+function appendText(state: RunState, text: string): RunState {
+  const blocks = state.blocks.slice();
+  const last = blocks[blocks.length - 1];
+  let seq = state.seq;
+  if (last && last.kind === 'text') {
+    blocks[blocks.length - 1] = { ...last, text: last.text + text };
+  } else {
+    seq += 1;
+    blocks.push({ id: `txt_${seq}`, kind: 'text', text });
+  }
+  return { ...state, blocks, seq };
+}
+
+/**
+ * Drops the last `chars` streamed text characters (a model call the server is retrying): trims
+ * text blocks from the end, keeping process rows.
+ */
+export function rewindText(blocks: TimelineBlock[], chars: number): TimelineBlock[] {
+  const out = blocks.slice();
+  let left = chars;
+  for (let i = out.length - 1; i >= 0 && left > 0; i--) {
+    const block = out[i];
+    if (block.kind !== 'text') continue;
+    if (block.text.length > left) {
+      out[i] = { ...block, text: block.text.slice(0, block.text.length - left) };
+      left = 0;
+    } else {
+      left -= block.text.length;
+      out.splice(i, 1);
+    }
+  }
+  return out;
+}
+
+/** The reply text of a transcript: its text blocks joined as paragraphs. */
+export function blocksText(blocks: TimelineBlock[] | undefined): string {
+  let text = '';
+  for (const block of blocks ?? []) {
+    if (block.kind !== 'text') continue;
+    text = text.length > 0 && !text.endsWith('\n') ? `${text}\n\n${block.text}` : text + block.text;
+  }
+  return text;
+}
+
+function finishThinking(state: RunState, turn: number, now: number): RunState {
+  const track = state.reasoning[turn];
+  if (!track || track.done) return state;
+  return {
+    ...state,
+    reasoning: { ...state.reasoning, [turn]: { ...track, done: true } },
+    blocks: upsertItem(state.blocks, `think_${turn}`, (prev) => ({
+      ...(prev ?? { id: `think_${turn}`, kind: 'thinking', title: '思考' }),
+      status: 'done',
+      startedAt: track.startedAt,
+      durationMs: Math.max(200, now - track.startedAt),
+      bodyText: track.text.trim(),
+    })),
+  };
+}
+
+function finishAllThinking(state: RunState, now: number): RunState {
+  let next = state;
+  for (const key of Object.keys(state.reasoning)) next = finishThinking(next, Number(key), now);
+  return next;
+}
+
+const TOOL_KINDS: Record<ToolKind, true> = {
+  skill: true,
+  script: true,
+  read: true,
+  edit: true,
+  check: true,
+  view: true,
+  data: true,
+  market: true,
+  tool: true,
+};
+
+function toolKindOf(v: unknown): ToolKind {
+  return typeof v === 'string' && Object.hasOwn(TOOL_KINDS, v) ? (v as ToolKind) : 'tool';
+}
+
+function str(v: unknown): string {
+  return typeof v === 'string' ? v : '';
+}
+
+function num(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+}
+
+function parseCheck(v: unknown): CheckSummary | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const c = v as Record<string, unknown>;
+  const findings = Array.isArray(c.findings)
+    ? (c.findings as unknown[])
+        .filter((f): f is Record<string, unknown> => Boolean(f && typeof f === 'object'))
+        .map((f) => ({
+          severity: str(f.severity) || 'info',
+          code: str(f.code),
+          message: str(f.message),
+          ...(Array.isArray(f.refs) ? { refs: (f.refs as unknown[]).map(String) } : {}),
+        }))
+    : undefined;
+  return {
+    ...(typeof c.valid === 'boolean' ? { valid: c.valid } : {}),
+    score: num(c.score) ?? 0,
+    passed: c.passed === true,
+    pages: num(c.pages) ?? 0,
+    ...(findings ? { findings } : {}),
+  };
+}
+
+/**
+ * Folds one SSE event of `POST /api/v1/ai/agent` into the run transcript. Pure: returns the next
+ * state plus the effects (template steps to apply, previews, done, error) the caller performs.
+ */
+export function reduceRunEvent(
+  state: RunState,
+  msg: SSEMessage,
+  now: number,
+): { state: RunState; effects: RunEffect[] } {
+  let data: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(msg.data);
+    if (!parsed || typeof parsed !== 'object') return { state, effects: [] };
+    data = parsed as Record<string, unknown>;
+  } catch {
+    if (msg.event === 'error' || msg.event === 'ai.error') {
+      return { state, effects: [{ type: 'error', message: msg.data }] };
+    }
+    return { state, effects: [] };
+  }
+
+  let s = state;
+  const turnField = num(data.turn);
+  if (turnField !== undefined) s = { ...s, currentTurn: turnField };
+  const turn = s.currentTurn;
+  const callId = str(data.toolCallId);
+
+  switch (msg.event) {
+    case 'ai.reasoning': {
+      const delta = str(data.text);
+      if (!delta) return { state: s, effects: [] };
+      const track = s.reasoning[turn];
+      const startedAt = track?.startedAt ?? now;
+      const text = track?.text ? track.text + delta : delta.trimStart();
+      if (!text) return { state: s, effects: [] };
+      s = {
+        ...s,
+        headline: '正在思考...',
+        reasoning: { ...s.reasoning, [turn]: { text, startedAt, done: false } },
+        blocks: upsertItem(s.blocks, `think_${turn}`, () => ({
+          id: `think_${turn}`,
+          kind: 'thinking',
+          title: '思考',
+          status: 'running',
+          startedAt,
+          bodyText: text,
+        })),
+      };
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.delta': {
+      const text = str(data.text);
+      s = finishThinking(s, turn, now);
+      if (!text) return { state: s, effects: [] };
+      if (s.textStartByTurn[turn] === undefined) {
+        s = { ...s, textStartByTurn: { ...s.textStartByTurn, [turn]: s.streamedChars } };
+      }
+      s = appendText({ ...s, streamedChars: s.streamedChars + text.length }, text);
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.tool_delta':
+    case 'ai.tool_start': {
+      s = finishThinking(s, turn, now);
+      if (!callId) return { state: s, effects: [] };
+      const toolKind = toolKindOf(data.kind);
+      const title = str(data.title) || str(data.tool) || '执行工具';
+      const detail = str(data.detail);
+      const starting = msg.event === 'ai.tool_start';
+      s = {
+        ...s,
+        headline: detail ? `${title} · ${detail}` : `${title}...`,
+        blocks: upsertItem(s.blocks, `call_${callId}`, (prev) => {
+          // A committed template step or a check result already owns the row.
+          if (prev && prev.kind !== 'tool' && prev.kind !== 'verify') return prev;
+          if (prev && prev.kind === 'verify' && prev.score !== undefined) return prev;
+          return {
+            id: `call_${callId}`,
+            kind: toolKind === 'check' ? 'verify' : 'tool',
+            toolKind,
+            title,
+            subtitle: detail || prev?.subtitle,
+            status: 'running',
+            startedAt: prev?.startedAt ?? (starting ? now : undefined),
+            ...(prev?.previews ? { previews: prev.previews } : {}),
+          };
+        }),
+      };
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.template_step': {
+      const template = data.template as Template | undefined;
+      const stepIndex = num(data.stepIndex) ?? 0;
+      const stageLabel = str(data.stageLabel) || '更新模板';
+      const check = parseCheck(data.check);
+      const rowId = callId ? `call_${callId}` : `step_${stepIndex}`;
+      s = {
+        ...s,
+        headline: `已更新模板：${stageLabel}`,
+        blocks: upsertItem(s.blocks, rowId, (prev) => ({
+          id: rowId,
+          kind: 'template_step',
+          toolKind: prev?.toolKind ?? toolKindOf(data.kind ?? 'edit'),
+          title: stageLabel,
+          status: prev?.status ?? 'done',
+          startedAt: prev?.startedAt,
+          ...(prev?.kind === 'template_step' ? { chips: [...(prev.chips ?? [prev.title]), stageLabel] } : {}),
+          ...(check
+            ? { score: check.score, passed: check.passed, pages: check.pages, findings: check.findings }
+            : {}),
+        })),
+      };
+      const effects: RunEffect[] =
+        template && typeof template === 'object'
+          ? [{ type: 'template_step', stepIndex, toolCallId: callId, stageLabel, template, check }]
+          : [];
+      return { state: s, effects };
+    }
+
+    case 'ai.preview': {
+      const dataUrl = str(data.dataUrl);
+      const page = num(data.page) ?? 1;
+      if (!dataUrl || !callId) return { state: s, effects: [] };
+      const rowId = `call_${callId}`;
+      s = {
+        ...s,
+        blocks: upsertItem(s.blocks, rowId, (prev) => ({
+          ...(prev ?? { id: rowId, kind: 'tool', toolKind: 'view', title: '查看页面', status: 'running' }),
+          previews: [...(prev?.previews ?? []).filter((p) => p.page !== page), { page, dataUrl }],
+        })),
+      };
+      return { state: s, effects: [{ type: 'preview', rowId, page, dataUrl }] };
+    }
+
+    case 'ai.tool_end': {
+      if (!callId) return { state: s, effects: [] };
+      const isError = data.isError === true;
+      const detail = str(data.detail);
+      const durationMs = num(data.durationMs);
+      s = {
+        ...s,
+        blocks: upsertItem(s.blocks, `call_${callId}`, (prev) => {
+          const owned = prev && (prev.kind === 'template_step' || (prev.kind === 'verify' && prev.score !== undefined));
+          return {
+            ...(prev ?? {
+              id: `call_${callId}`,
+              kind: data.kind === 'check' ? 'verify' : 'tool',
+              toolKind: toolKindOf(data.kind),
+              title: str(data.title) || str(data.tool) || '执行工具',
+            }),
+            title: owned ? prev.title : str(data.title) || prev?.title || str(data.tool) || '执行工具',
+            subtitle: isError ? detail || '执行失败' : owned ? prev.subtitle : detail || prev?.subtitle,
+            status: isError ? 'warning' : prev?.status === 'warning' ? 'warning' : 'done',
+            ...(durationMs !== undefined ? { durationMs } : {}),
+          };
+        }),
+      };
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.step': {
+      const stage = str(data.stage);
+      const message = str(data.message);
+      if (stage === 'react_verify') {
+        const passed = data.passed === true;
+        const issues = Array.isArray(data.issues) ? (data.issues as unknown[]).map(String).filter(Boolean) : [];
+        const n = issues.length;
+        const rowId = callId ? `call_${callId}` : `verify_final_${turn}`;
+        s = {
+          ...s,
+          headline: message || '模板自检',
+          blocks: upsertItem(s.blocks, rowId, (prev) => ({
+            ...(prev ?? {}),
+            id: rowId,
+            kind: 'verify',
+            toolKind: 'check',
+            title: passed
+              ? n > 0 ? `自检通过 · ${n} 项建议` : '自检通过'
+              : n > 0 ? `自检未通过 · ${n} 项问题` : '自检未通过',
+            subtitle: undefined,
+            status: passed ? (prev?.status === 'running' ? 'running' : 'done') : 'warning',
+            score: num(data.score),
+            passed,
+            pages: num(data.pages),
+            issues,
+          })),
+        };
+      } else if (stage === 'react_compact' || stage === 'react_compacted') {
+        const compacting = stage === 'react_compact';
+        s = {
+          ...s,
+          headline: message || '正在压缩上下文...',
+          blocks: upsertItem(s.blocks, `compact_${turn}`, (prev) => ({
+            id: `compact_${turn}`,
+            kind: 'compact',
+            title: '压缩上下文',
+            subtitle: compacting ? undefined : message,
+            status: compacting ? 'running' : 'done',
+            startedAt: prev?.startedAt ?? now,
+          })),
+        };
+      } else if (stage === 'react_interrupted') {
+        s = {
+          ...s,
+          headline: message,
+          blocks: upsertItem(s.blocks, `interrupted_${turn}`, () => ({
+            id: `interrupted_${turn}`,
+            kind: 'notice',
+            title: message || '模型中断',
+            status: 'warning',
+          })),
+        };
+      } else if (message) {
+        s = { ...s, headline: message };
+      }
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.retry': {
+      // The server repeats this turn's model call: drop what the broken attempt streamed.
+      const textStart = s.textStartByTurn[turn];
+      if (textStart !== undefined) {
+        const textStartByTurn = { ...s.textStartByTurn };
+        delete textStartByTurn[turn];
+        s = {
+          ...s,
+          blocks: rewindText(s.blocks, s.streamedChars - textStart),
+          streamedChars: textStart,
+          textStartByTurn,
+        };
+      }
+      if (s.reasoning[turn]) {
+        s = {
+          ...s,
+          reasoning: { ...s.reasoning, [turn]: { text: '', startedAt: now, done: false } },
+          blocks: upsertItem(s.blocks, `think_${turn}`, () => ({
+            id: `think_${turn}`,
+            kind: 'thinking',
+            title: '思考',
+            status: 'running',
+            startedAt: now,
+            bodyText: '',
+          })),
+        };
+      }
+      const message = str(data.message);
+      if (message) s = { ...s, headline: message };
+      return { state: s, effects: [] };
+    }
+
+    case 'ai.done': {
+      s = finishAllThinking(s, now);
+      const usage = data.usage && typeof data.usage === 'object' ? (data.usage as UsageMeta) : undefined;
+      const check = parseCheck(data.check);
+      const payload: DonePayload = {
+        summary: str(data.summary),
+        changed: data.changed === true,
+        ...(data.template && typeof data.template === 'object' ? { template: data.template as Template } : {}),
+        ...(check ? { check } : {}),
+        ...(usage ? { usage } : {}),
+        ...(Array.isArray(data.warnings) ? { warnings: (data.warnings as unknown[]).map(String) } : {}),
+      };
+      return { state: s, effects: [{ type: 'done', payload }] };
+    }
+
+    case 'error':
+    case 'ai.error':
+      return {
+        state: s,
+        effects: [{ type: 'error', code: str(data.code) || undefined, message: str(data.message) || '智能体执行失败' }],
+      };
+  }
+  return { state: s, effects: [] };
+}
+
+/** Closes rows still running when a run ends (done, stopped or failed). */
+export function finalizeBlocks(
+  blocks: TimelineBlock[] | undefined,
+  outcome: 'done' | 'error',
+  now: number,
+): TimelineBlock[] | undefined {
+  if (!blocks || !blocks.some((b) => b.kind === 'process' && b.item.status === 'running')) return blocks;
+  return blocks.map((b) => {
+    if (b.kind !== 'process' || b.item.status !== 'running') return b;
+    const item = b.item;
+    return {
+      ...b,
+      item: {
+        ...item,
+        status: outcome === 'error' && item.kind !== 'thinking' ? 'error' : 'done',
+        ...(item.kind === 'thinking' && item.startedAt !== undefined
+          ? { durationMs: Math.max(200, now - item.startedAt) }
+          : {}),
+      },
+    };
+  });
+}
+
+/** Sets the thumbnail of a page preview once it is encoded. */
+export function setPreviewThumb(
+  blocks: TimelineBlock[] | undefined,
+  rowId: string,
+  page: number,
+  thumbUrl: string,
+): TimelineBlock[] | undefined {
+  if (!blocks || !findItem(blocks, rowId)) return blocks;
+  return upsertItem(blocks, rowId, (prev) => ({
+    ...prev!,
+    previews: (prev!.previews ?? []).map((p) => (p.page === page ? { ...p, thumbUrl } : p)),
+  }));
+}

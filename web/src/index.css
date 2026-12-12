@@ -1,0 +1,194 @@
+@import "tailwindcss";
+@import "@tokeny/ui/v4.css";
+@source "../node_modules/@tokeny/ui/dist";
+
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('/api/v1/fonts/NotoSansSC.ttf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  /* Tokeny 品牌色系 (Indigo-Violet Signature) */
+  --tk-brand: #4f46e5;
+  --tk-brand-vivid: #6355ff;
+  --tk-brand-hover: #4338ca;
+  --tk-brand-deep: #4f37d9;
+  --tk-brand-gradient: linear-gradient(135deg, #6355ff 0%, #4f46e5 55%, #7c3aed 100%);
+  --tk-brand-soft: rgba(79, 70, 229, 0.09);
+  --tk-brand-border: rgba(79, 70, 229, 0.24);
+
+  /* 亮色模式表面与文本 */
+  --tk-bg-canvas: #f8fafc;
+  --tk-bg-surface: #ffffff;
+  --tk-bg-elevated: #ffffff;
+  --tk-bg-muted: #f1f5f9;
+  --tk-border: #e2e8f0;
+  --tk-border-strong: #cbd5e1;
+  --tk-text: #0f172a;
+  --tk-text-secondary: #475569;
+  --tk-text-muted: #64748b;
+
+  /* 积分与状态语义色 */
+  --tk-credits-bg: #fffbeb;
+  --tk-credits-border: #fde68a;
+  --tk-credits-text: #92400e;
+  --tk-credits-icon: #f59e0b;
+  --tk-success: #10b981;
+  --tk-warning: #f59e0b;
+  --tk-danger: #ef4444;
+
+  /* 几何尺寸、阴影与字体 */
+  --tk-topbar-h: 48px;
+  --tk-radius-sm: 8px;
+  --tk-radius-md: 12px;
+  --tk-radius-lg: 16px;
+  --tk-backdrop: rgba(15, 23, 42, 0.45);
+  --tk-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --tk-shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.10);
+  --tk-shadow-lg: 0 20px 48px -8px rgba(15, 23, 42, 0.18);
+  --tk-font-sans: "Inter", "NotoSansSC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --tk-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  font-family: var(--tk-font-sans);
+  color: var(--tk-text);
+  background-color: var(--tk-bg-canvas);
+}
+
+.dark,
+[data-theme="dark"] {
+  --tk-brand: #7c6cff;
+  --tk-brand-vivid: #7c6cff;
+  --tk-brand-hover: #6355ff;
+  --tk-brand-soft: rgba(124, 108, 255, 0.16);
+  --tk-brand-border: rgba(124, 108, 255, 0.34);
+
+  --tk-bg-canvas: #090b12;
+  --tk-bg-surface: #10131e;
+  --tk-bg-elevated: #171b29;
+  --tk-bg-muted: #1e2436;
+  --tk-border: rgba(255, 255, 255, 0.09);
+  --tk-border-strong: rgba(255, 255, 255, 0.16);
+  --tk-text: #f1f5f9;
+  --tk-text-secondary: #94a3b8;
+  --tk-text-muted: #64748b;
+
+  --tk-credits-bg: rgba(245, 158, 11, 0.12);
+  --tk-credits-border: rgba(245, 158, 11, 0.30);
+  --tk-credits-text: #fcd34d;
+  --tk-credits-icon: #fbbf24;
+  --tk-backdrop: rgba(4, 6, 12, 0.65);
+  --tk-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --tk-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --tk-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+.ig-canvas-bg {
+  background-color: var(--tk-bg-canvas);
+  background-image: radial-gradient(var(--tk-border-strong) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Crisp custom scrollbars connected to Tokeny semantic tokens */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--tk-border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tk-text-muted);
+}
+
+/* Dark mode overrides for shared Tokeny Shell classes in inkgrid */
+.dark .tk-lp-header,
+[data-theme="dark"] .tk-lp-header {
+  background: rgba(16, 19, 30, 0.88);
+  border-bottom-color: var(--tk-border);
+}
+
+.dark .tk-ws-shell,
+[data-theme="dark"] .tk-ws-shell,
+.dark .tk-ws-main,
+[data-theme="dark"] .tk-ws-main,
+.dark .tk-editor-shell,
+[data-theme="dark"] .tk-editor-shell {
+  background: var(--tk-bg-canvas);
+  color: var(--tk-text);
+}
+
+.dark .tk-ws-rail,
+[data-theme="dark"] .tk-ws-rail,
+.dark .tk-ws-topbar,
+[data-theme="dark"] .tk-ws-topbar,
+.dark .tk-editor-topbar,
+[data-theme="dark"] .tk-editor-topbar,
+.dark .tk-editor-footer,
+[data-theme="dark"] .tk-editor-footer,
+.dark .tk-ai-panel,
+[data-theme="dark"] .tk-ai-panel {
+  background: var(--tk-bg-surface);
+  border-color: var(--tk-border);
+  color: var(--tk-text);
+}
+
+.dark .tk-ws-rail-hdr,
+[data-theme="dark"] .tk-ws-rail-hdr,
+.dark .tk-ws-rail-footer,
+[data-theme="dark"] .tk-ws-rail-footer {
+  border-color: var(--tk-border);
+  color: var(--tk-text-secondary);
+}
+
+.dark .tk-ws-nav-item,
+[data-theme="dark"] .tk-ws-nav-item {
+  color: var(--tk-text-secondary);
+}
+.dark .tk-ws-nav-item:hover,
+[data-theme="dark"] .tk-ws-nav-item:hover {
+  background: var(--tk-bg-muted);
+  color: var(--tk-text);
+}
+.dark .tk-ws-nav-item.active,
+[data-theme="dark"] .tk-ws-nav-item.active {
+  background: var(--tk-brand-soft);
+  color: #c7d2fe;
+}
+
+.dark .tk-ws-topbar-title,
+[data-theme="dark"] .tk-ws-topbar-title,
+.dark .tk-editor-title-input,
+[data-theme="dark"] .tk-editor-title-input {
+  color: var(--tk-text);
+}
+
+.dark .tk-ws-count-pill,
+[data-theme="dark"] .tk-ws-count-pill {
+  background: var(--tk-bg-muted);
+  color: var(--tk-text-secondary);
+}
+
+.dark .tk-btn-outline,
+[data-theme="dark"] .tk-btn-outline,
+.dark .tk-icon-btn,
+[data-theme="dark"] .tk-icon-btn {
+  background: var(--tk-bg-elevated);
+  border-color: var(--tk-border-strong);
+  color: var(--tk-text);
+}
+.dark .tk-btn-outline:hover:not(:disabled),
+[data-theme="dark"] .tk-btn-outline:hover:not(:disabled),
+.dark .tk-icon-btn:hover:not(:disabled),
+[data-theme="dark"] .tk-icon-btn:hover:not(:disabled) {
+  background: var(--tk-bg-muted);
+}
+
+.dark .tk-v-sep,
+[data-theme="dark"] .tk-v-sep {
+  background: var(--tk-border);
+}
