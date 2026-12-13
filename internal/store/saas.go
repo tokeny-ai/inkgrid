@@ -136,6 +136,9 @@ type WorkspaceRecord struct {
 	RPMLimit           int      `json:"rpmLimit"`
 	AIMonthlyLimit     int      `json:"aiMonthlyLimit"`
 	WatermarkEnabled   bool     `json:"watermarkEnabled"`
+	WatermarkText      string   `json:"watermarkText"`
+	WatermarkOpacity   float64  `json:"watermarkOpacity"`
+	WatermarkAngle     int      `json:"watermarkAngle"`
 	CreatedAt          string   `json:"createdAt"`
 	UpdatedAt          string   `json:"updatedAt"`
 }
@@ -274,6 +277,23 @@ func (s *Store) migrateSaaS() error {
 			revoked_at INTEGER NOT NULL DEFAULT 0,
 			created_at TEXT NOT NULL
 		);`,
+		`CREATE TABLE IF NOT EXISTS ig_audit_log (
+			id TEXT PRIMARY KEY,
+			workspace_id TEXT NOT NULL,
+			chain_seq INTEGER NOT NULL DEFAULT 0,
+			event_type TEXT NOT NULL,
+			risk_level TEXT NOT NULL DEFAULT 'L1',
+			actor_id TEXT NOT NULL DEFAULT '',
+			actor_name TEXT NOT NULL DEFAULT '',
+			actor_kind TEXT NOT NULL DEFAULT 'user',
+			target_type TEXT NOT NULL DEFAULT '',
+			target_id TEXT NOT NULL DEFAULT '',
+			result TEXT NOT NULL DEFAULT 'ok',
+			detail TEXT NOT NULL DEFAULT '',
+			prev_hash TEXT NOT NULL DEFAULT '',
+			entry_hash TEXT NOT NULL DEFAULT '',
+			created_at TEXT NOT NULL
+		);`,
 	}
 	for _, st := range stmts {
 		if _, err := s.db.Exec(st); err != nil {
@@ -281,8 +301,17 @@ func (s *Store) migrateSaaS() error {
 		}
 	}
 
-	// Smoothly add kind column to ig_workspace for personal vs team space distinction
+	// Smoothly add kind & watermark columns to ig_workspace
 	if err := s.ensureColumn("ig_workspace", "kind", "TEXT NOT NULL DEFAULT 'personal'"); err != nil {
+		return err
+	}
+	if err := s.ensureColumn("ig_workspace", "watermark_text", "TEXT NOT NULL DEFAULT ''"); err != nil {
+		return err
+	}
+	if err := s.ensureColumn("ig_workspace", "watermark_opacity", "REAL NOT NULL DEFAULT 0.14"); err != nil {
+		return err
+	}
+	if err := s.ensureColumn("ig_workspace", "watermark_angle", "INTEGER NOT NULL DEFAULT -24"); err != nil {
 		return err
 	}
 
@@ -383,16 +412,22 @@ func (s *Store) GetWorkspace(id string) (*WorkspaceRecord, error) {
 	var plan, kind string
 	var wm int
 	err := s.db.QueryRow(
-		`SELECT w.id, w.name, w.slug, w.kind, w.plan, w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.created_at, w.updated_at,
+		`SELECT w.id, w.name, w.slug, w.kind, w.plan, w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.watermark_text, w.watermark_opacity, w.watermark_angle, w.created_at, w.updated_at,
 		        (SELECT COUNT(1) FROM ig_workspace_member m WHERE m.workspace_id = w.id)
 		 FROM ig_workspace w WHERE w.id = ?`, id,
-	).Scan(&w.ID, &w.Name, &w.Slug, &kind, &plan, &w.MonthlyRenderLimit, &w.MaxCustomTemplates, &w.MaxBatchSize, &w.MaxAPIKeys, &w.RPMLimit, &w.AIMonthlyLimit, &wm, &w.CreatedAt, &w.UpdatedAt, &w.MemberCount)
+	).Scan(&w.ID, &w.Name, &w.Slug, &kind, &plan, &w.MonthlyRenderLimit, &w.MaxCustomTemplates, &w.MaxBatchSize, &w.MaxAPIKeys, &w.RPMLimit, &w.AIMonthlyLimit, &wm, &w.WatermarkText, &w.WatermarkOpacity, &w.WatermarkAngle, &w.CreatedAt, &w.UpdatedAt, &w.MemberCount)
 	if err != nil {
 		return nil, err
 	}
 	w.Kind = normalizeWorkspaceKind(kind, w.ID)
 	w.Plan = PlanTier(plan)
 	w.WatermarkEnabled = wm == 1
+	if w.WatermarkOpacity <= 0 {
+		w.WatermarkOpacity = 0.14
+	}
+	if w.WatermarkAngle == 0 {
+		w.WatermarkAngle = -24
+	}
 	return &w, nil
 }
 
@@ -403,7 +438,7 @@ func (s *Store) ListWorkspaces(userID string) ([]WorkspaceRecord, error) {
 		rows, err = s.db.Query(
 			`SELECT w.id, w.name, w.slug, w.kind, w.plan, m.role,
 			        (SELECT COUNT(1) FROM ig_workspace_member m2 WHERE m2.workspace_id = w.id),
-			        w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.created_at, w.updated_at
+			        w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.watermark_text, w.watermark_opacity, w.watermark_angle, w.created_at, w.updated_at
 			 FROM ig_workspace w
 			 INNER JOIN ig_workspace_member m ON m.workspace_id = w.id
 			 WHERE m.user_id = ?
@@ -413,7 +448,7 @@ func (s *Store) ListWorkspaces(userID string) ([]WorkspaceRecord, error) {
 		rows, err = s.db.Query(
 			`SELECT w.id, w.name, w.slug, w.kind, w.plan, 'owner',
 			        (SELECT COUNT(1) FROM ig_workspace_member m2 WHERE m2.workspace_id = w.id),
-			        w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.created_at, w.updated_at
+			        w.monthly_render_limit, w.max_custom_templates, w.max_batch_size, w.max_api_keys, w.rpm_limit, w.ai_monthly_limit, w.watermark_enabled, w.watermark_text, w.watermark_opacity, w.watermark_angle, w.created_at, w.updated_at
 			 FROM ig_workspace w
 			 ORDER BY CASE WHEN w.kind = 'personal' THEN 0 ELSE 1 END, w.created_at ASC`,
 		)
@@ -427,12 +462,18 @@ func (s *Store) ListWorkspaces(userID string) ([]WorkspaceRecord, error) {
 		var w WorkspaceRecord
 		var plan, kind string
 		var wm int
-		if err := rows.Scan(&w.ID, &w.Name, &w.Slug, &kind, &plan, &w.MyRole, &w.MemberCount, &w.MonthlyRenderLimit, &w.MaxCustomTemplates, &w.MaxBatchSize, &w.MaxAPIKeys, &w.RPMLimit, &w.AIMonthlyLimit, &wm, &w.CreatedAt, &w.UpdatedAt); err != nil {
+		if err := rows.Scan(&w.ID, &w.Name, &w.Slug, &kind, &plan, &w.MyRole, &w.MemberCount, &w.MonthlyRenderLimit, &w.MaxCustomTemplates, &w.MaxBatchSize, &w.MaxAPIKeys, &w.RPMLimit, &w.AIMonthlyLimit, &wm, &w.WatermarkText, &w.WatermarkOpacity, &w.WatermarkAngle, &w.CreatedAt, &w.UpdatedAt); err != nil {
 			return nil, err
 		}
 		w.Kind = normalizeWorkspaceKind(kind, w.ID)
 		w.Plan = PlanTier(plan)
 		w.WatermarkEnabled = wm == 1
+		if w.WatermarkOpacity <= 0 {
+			w.WatermarkOpacity = 0.14
+		}
+		if w.WatermarkAngle == 0 {
+			w.WatermarkAngle = -24
+		}
 		out = append(out, w)
 	}
 	return out, rows.Err()

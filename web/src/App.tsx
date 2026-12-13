@@ -64,6 +64,7 @@ import {
   CreateTeamDialog,
   JoinTeamPage,
   TeamMembersModal,
+  type WorkspaceAdminTab,
 } from './components/TeamManagement';
 import { CopilotWorkspace } from './components/copilot/CopilotWorkspace';
 import type { CopilotSelection } from './components/copilot/CopilotPanel';
@@ -323,6 +324,11 @@ function InkGridAppInner({
   const [saasOpen, setSaasOpen] = useState(false);
   const [createTeamOpen, setCreateTeamOpen] = useState(false);
   const [teamManageOpen, setTeamManageOpen] = useState(false);
+  const [teamManageTab, setTeamManageTab] = useState<WorkspaceAdminTab>('members');
+  const openTeamAdmin = (nextTab: WorkspaceAdminTab = 'members') => {
+    setTeamManageTab(nextTab);
+    setTeamManageOpen(true);
+  };
   const [excelBatchOpen, setExcelBatchOpen] = useState(false);
   const [pendingDeleteTpl, setPendingDeleteTpl] = useState<{ id: string; name: string } | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
@@ -1086,10 +1092,41 @@ function InkGridAppInner({
 
       <TeamMembersModal
         open={teamManageOpen}
+        initialTab={teamManageTab}
         onClose={() => setTeamManageOpen(false)}
         workspace={activeWorkspace}
         currentUserId={authUser?.id}
+        ssoEnabled={!!authConfig?.ssoEnabled}
         onCreateTeam={() => setCreateTeamOpen(true)}
+        onOpenLegacySaaS={() => setSaasOpen(true)}
+        onTeamCreated={async (ws) => {
+          saasSession.setWorkspaceId(ws.id);
+          setActiveWorkspace(ws);
+          setWorkspaces((prev) => [...prev.filter((x) => x.id !== ws.id), ws]);
+          setActiveId('');
+          setTpl(null);
+          setDirty(false);
+          await refreshTemplates().catch(() => []);
+        }}
+        onWorkspaceUpdated={async (ws) => {
+          setActiveWorkspace(ws);
+          setWorkspaces((prev) => prev.map((x) => (x.id === ws.id ? { ...x, ...ws } : x)));
+        }}
+        onWorkspaceLeft={async () => {
+          const ov = await api.saasOverview().catch(() => null);
+          const list = ov?.workspaces || [];
+          const fallback = list.find((w) => w.kind !== 'team') || list[0] || null;
+          setWorkspaces(list);
+          if (fallback) {
+            saasSession.setWorkspaceId(fallback.id);
+            setActiveWorkspace(fallback);
+          }
+          setActiveId('');
+          setTpl(null);
+          setDirty(false);
+          await refreshTemplates().catch(() => []);
+          navigate('/workspace');
+        }}
       />
 
       <ExcelBatchModal
@@ -1145,14 +1182,14 @@ function InkGridAppInner({
           onToggleTheme={onToggleTheme}
           onSelectWorkspace={(id) => void handleSelectWorkspace(id)}
           onCreateTeam={() => setCreateTeamOpen(true)}
-          onOpenTeamManage={() => setTeamManageOpen(true)}
+          onOpenTeamManage={() => openTeamAdmin('members')}
           onNavigate={navigate}
           onCreateTemplate={handleCreateNew}
           onDeleteTemplate={handleDelete}
           onImportJSON={handleImportJSON}
           onOpenMarketplace={() => setMarketOpen(true)}
           onOpenDatasources={() => setDsOpen(true)}
-          onOpenApiKeys={() => setSaasOpen(true)}
+          onOpenApiKeys={() => openTeamAdmin('keys')}
           onRefreshCredits={handleRefreshTopCredits}
           onLogout={handleSSOLogout}
         />

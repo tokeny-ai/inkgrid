@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -28,6 +29,7 @@ type Store struct {
 	assetDir  string
 	secret    []byte // 32-byte AES-256 key (datasources & session HMAC)
 	masterKey []byte // 32-byte AES-256-GCM master key (SSO gateway credentials at rest)
+	auditMu   sync.Mutex
 }
 
 type TemplateRecord struct {

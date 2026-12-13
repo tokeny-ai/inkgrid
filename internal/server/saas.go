@@ -484,6 +484,7 @@ func (s *Server) handleCreateWorkspace(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "inkgrid.saas.workspace_create_failed", err.Error(), nil)
 		return
 	}
+	s.recordAudit(r, ws.ID, "workspace.create", "L2", "workspace", ws.ID, "kind="+ws.Kind)
 	writeJSON(w, http.StatusCreated, ws)
 }
 
@@ -543,6 +544,7 @@ func (s *Server) handleCreateAPIKey(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "inkgrid.saas.apikey_create_failed", err.Error(), nil)
 		return
 	}
+	s.recordAudit(r, s.currentWorkspaceID(r.Context()), "apikey.create", "L3", "apikey", rec.ID, "name="+rec.Name)
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"key":    rec,
 		"rawKey": rawKey, // Shown only once!
@@ -550,9 +552,11 @@ func (s *Server) handleCreateAPIKey(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleRevokeAPIKey(w http.ResponseWriter, r *http.Request) {
-	if err := s.Store.RevokeAPIKey(s.currentWorkspaceID(r.Context()), r.PathValue("id")); err != nil {
+	keyID := r.PathValue("id")
+	if err := s.Store.RevokeAPIKey(s.currentWorkspaceID(r.Context()), keyID); err != nil {
 		writeError(w, http.StatusInternalServerError, "inkgrid.store.delete_failed", err.Error(), nil)
 		return
 	}
+	s.recordAudit(r, s.currentWorkspaceID(r.Context()), "apikey.revoke", "L3", "apikey", keyID, "")
 	writeJSON(w, http.StatusOK, map[string]any{"revoked": true})
 }

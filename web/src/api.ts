@@ -171,6 +171,9 @@ export interface SaaSWorkspace {
   rpmLimit: number;
   aiMonthlyLimit: number;
   watermarkEnabled: boolean;
+  watermarkText?: string;
+  watermarkOpacity?: number;
+  watermarkAngle?: number;
   createdAt: string;
 }
 
@@ -218,6 +221,38 @@ export interface WorkspaceMemberItem {
   email: string;
   role: 'owner' | 'editor' | 'viewer';
   joinedAt: string;
+}
+
+export interface UserSearchItem {
+  id: string;
+  displayName: string;
+  email: string;
+  memberRole?: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  workspaceId: string;
+  chainSeq: number;
+  eventType: string;
+  riskLevel: 'L1' | 'L2' | 'L3' | string;
+  actorId: string;
+  actorName?: string;
+  actorKind: string;
+  targetType?: string;
+  targetId?: string;
+  result: string;
+  detail?: string;
+  prevHash?: string;
+  entryHash?: string;
+  createdAt: string;
+}
+
+export interface AuditVerifyResult {
+  intact: boolean;
+  verifiedCount: number;
+  brokenAtSeq?: number;
+  reason?: string;
 }
 
 export interface InviteLinkItem {
@@ -509,6 +544,67 @@ export const api = {
       `/api/v1/invite-links/${encodeURIComponent(token)}/join`,
       { method: 'POST', body: JSON.stringify({}) },
     ),
+
+  searchUsers: async (query: string, workspaceId?: string): Promise<UserSearchItem[]> => {
+    const qs = new URLSearchParams({ q: query });
+    if (workspaceId) qs.set('workspaceId', workspaceId);
+    const res = await jsonFetch<{ items: UserSearchItem[] }>(`/api/v1/users/search?${qs.toString()}`);
+    return res.items || [];
+  },
+
+  addWorkspaceMember: (workspaceId: string, userId: string, role: 'owner' | 'editor' | 'viewer') =>
+    jsonFetch<WorkspaceMemberItem>(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/members`, {
+      method: 'POST',
+      body: JSON.stringify({ userId, role }),
+    }),
+
+  leaveWorkspace: (workspaceId: string) =>
+    jsonFetch<{ left: boolean }>(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/leave`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  updateWorkspaceSettings: (
+    workspaceId: string,
+    payload: {
+      name?: string;
+      watermarkEnabled?: boolean;
+      watermarkText?: string;
+      watermarkOpacity?: number;
+      watermarkAngle?: number;
+    },
+  ) =>
+    jsonFetch<SaaSWorkspace>(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/settings`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  listAuditLogs: async (workspaceId: string, action?: string, limit = 50): Promise<AuditLogEntry[]> => {
+    const qs = new URLSearchParams({ limit: String(limit) });
+    if (action?.trim()) qs.set('action', action.trim());
+    const res = await jsonFetch<{ items: AuditLogEntry[] }>(
+      `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/audit-logs?${qs.toString()}`,
+    );
+    return res.items || [];
+  },
+
+  verifyAuditChain: (workspaceId: string) =>
+    jsonFetch<AuditVerifyResult>(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/audit-logs/verify`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+
+  downloadAuditLogsCsv: async (workspaceId: string): Promise<void> => {
+    const resp = await apiFetch(`/api/v1/workspaces/${encodeURIComponent(workspaceId)}/audit-logs/export.csv`);
+    if (!resp.ok) throw await responseError(resp, '导出合规审计 CSV 失败');
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'inkgrid-audit-logs.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  },
 
   // ---- Excel / CSV Batch Print APIs ----
   /** Page-1 SVG preview of a saved template (sample data), for workspace thumbnails. */

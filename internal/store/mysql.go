@@ -387,6 +387,26 @@ func (s *Store) migrateMySQL() error {
 			created_at VARCHAR(40) NOT NULL,
 			KEY idx_ig_audit_ws (workspace_id, created_at)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+
+		`CREATE TABLE IF NOT EXISTS ig_audit_log (
+			id VARCHAR(64) NOT NULL PRIMARY KEY,
+			workspace_id VARCHAR(64) NOT NULL,
+			chain_seq BIGINT NOT NULL DEFAULT 0,
+			event_type VARCHAR(128) NOT NULL,
+			risk_level VARCHAR(16) NOT NULL DEFAULT 'L1',
+			actor_id VARCHAR(128) NOT NULL DEFAULT '',
+			actor_name VARCHAR(255) NOT NULL DEFAULT '',
+			actor_kind VARCHAR(32) NOT NULL DEFAULT 'user',
+			target_type VARCHAR(64) NOT NULL DEFAULT '',
+			target_id VARCHAR(128) NOT NULL DEFAULT '',
+			result VARCHAR(32) NOT NULL DEFAULT 'ok',
+			detail TEXT NOT NULL,
+			prev_hash CHAR(64) NOT NULL DEFAULT '',
+			entry_hash CHAR(64) NOT NULL DEFAULT '',
+			created_at VARCHAR(40) NOT NULL,
+			KEY idx_ig_audit_log_ws_seq (workspace_id, chain_seq),
+			KEY idx_ig_audit_log_ws_evt (workspace_id, event_type)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 	}
 
 	for _, stmt := range ddl {
@@ -397,6 +417,15 @@ func (s *Store) migrateMySQL() error {
 
 	// Idempotent forward column checks for pre-existing tables
 	if err := s.ensureColumnMySQL("ig_workspace", "kind", "VARCHAR(32) NOT NULL DEFAULT 'personal'"); err != nil {
+		return err
+	}
+	if err := s.ensureColumnMySQL("ig_workspace", "watermark_text", "VARCHAR(255) NOT NULL DEFAULT ''"); err != nil {
+		return err
+	}
+	if err := s.ensureColumnMySQL("ig_workspace", "watermark_opacity", "DOUBLE NOT NULL DEFAULT 0.14"); err != nil {
+		return err
+	}
+	if err := s.ensureColumnMySQL("ig_workspace", "watermark_angle", "INT NOT NULL DEFAULT -24"); err != nil {
 		return err
 	}
 	if err := s.ensureColumnMySQL("ig_asset", "data_blob", "LONGBLOB NULL"); err != nil {

@@ -49,6 +49,15 @@ type InviteLinkJoinResult struct {
 	Changed     bool   `json:"changed"`
 }
 
+type UserSearchItem struct {
+	ID          string `json:"id"`
+	DisplayName string `json:"displayName"`
+	Email       string `json:"email"`
+	MemberRole  string `json:"memberRole,omitempty"`
+}
+
+var ErrLastOwner = errors.New("你是该团队空间唯一的管理员，请先将其他成员设为管理员后再退出")
+
 var workspaceRoleRank = map[string]int{
 	"":       0,
 	"viewer": 1,
@@ -365,4 +374,162 @@ func (s *Store) JoinViaInviteLink(token, userID string) (*InviteLinkJoinResult, 
 		Joined:      true,
 		Changed:     true,
 	}, nil
+}
+
+func (s *Store) SearchUsers(query, workspaceID string, limit int) ([]UserSearchItem, error) {
+	query = strings.TrimSpace(query)
+	if query == "" {
+		return []UserSearchItem{}, nil
+	}
+	if limit <= 0 || limit > 30 {
+		limit = 20
+	}
+	like := "%" + strings.ToLower(query) + "%"
+	rows, err := s.db.Query(
+		`SELECT u.id, COALESCE(u.display_name, ''), COALESCE(u.email, ''), COALESCE(m.role, '')
+		 FROM ig_user u
+		 LEFT JOIN ig_workspace_member m ON m.user_id = u.id AND m.workspace_id = ?
+		 WHERE LOWER(u.display_name) LIKE ? OR (LOWER(u.email) LIKE ? AND LOWER(u.email) NOT LIKE '%@sso.tokeny.local')
+		 ORDER BY u.display_name ASC, u.created_at DESC
+		 LIMIT ?`,
+		workspaceID, like, like, limit,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []UserSearchItem{}
+	for rows.Next() {
+		var item UserSearchItem
+		if err := rows.Scan(&item.ID, &item.DisplayName, &item.Email, &item.MemberRole); err != nil {
+			return nil, err
+		}
+		if strings.HasSuffix(strings.ToLower(item.Email), "@sso.tokeny.local") {
+			item.Email = ""
+		}
+		out = append(out, item)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) AddWorkspaceMember(workspaceID, targetUserID, role string) (*WorkspaceMemberItem, error) {
+	ws, err := s.GetWorkspace(workspaceID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	if ws.Kind != "team" {
+		return nil, errors.New("个人空间仅自己可见，不支持添加团队成员，请先新建独立团队")
+	}
+	targetUserID = strings.TrimSpace(targetUserID)
+	if targetUserID == "" {
+		return nil, errors.New("缺少目标用户 ID")
+	}
+	role = strings.ToLower(strings.TrimSpace(role))
+	if role != "owner" && role != "editor" && role != "viewer" {
+		role = "editor"
+	}
+	var displayName, email string
+	if err := s.db.QueryRow(
+		`SELECT COALESCE(display_name, ''), COALESCE(email, '') FROM ig_user WHERE id = ?`,
+		targetUserID,
+	).Scan(&displayName, &email); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	now := nowUTC()
+	if _, exists := s.GetWorkspaceMemberRole(workspaceID, targetUserID); exists {
+		if _, err := s.db.Exec(
+			`UPDATE ig_workspace_member SET role = ? WHERE workspace_id = ? AND user_id = ?`,
+			role, workspaceID, targetUserID,
+		); err != nil {
+			return nil, err
+		}
+	} else {
+		if _, err := s.db.Exec(
+			`INSERT INTO ig_workspace_member (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)`,
+			workspaceID, targetUserID, role, now,
+		); err != nil {
+			return nil, err
+		}
+	}
+	return &WorkspaceMemberItem{
+		UserID:      targetUserID,
+		DisplayName: displayName,
+		Email:       email,
+		Role:        role,
+		JoinedAt:    now,
+	}, nil
+}
+
+func (s *Store) LeaveWorkspace(workspaceID, userID string) error {
+	ws, err := s.GetWorkspace(workspaceID)
+	if err != nil {
+		return ErrNotFound
+	}
+	if ws.Kind != "team" {
+		return errors.New("个人空间不可退出")
+	}
+	oldRole, ok := s.GetWorkspaceMemberRole(workspaceID, userID)
+	if !ok {
+		return ErrNotFound
+	}
+	if oldRole == "owner" {
+		var owners int
+		_ = s.db.QueryRow(
+			`SELECT COUNT(1) FROM ig_workspace_member WHERE workspace_id = ? AND role = 'owner'`,
+			workspaceID,
+		).Scan(&owners)
+		if owners <= 1 {
+			return ErrLastOwner
+		}
+	}
+	_, err = s.db.Exec(
+		`DELETE FROM ig_workspace_member WHERE workspace_id = ? AND user_id = ?`,
+		workspaceID, userID,
+	)
+	return err
+}
+
+func (s *Store) UpdateWorkspaceSettings(workspaceID string, name *string, watermarkEnabled *bool, watermarkText *string, watermarkOpacity *float64, watermarkAngle *int) (*WorkspaceRecord, error) {
+	ws, err := s.GetWorkspace(workspaceID)
+	if err != nil {
+		return nil, ErrNotFound
+	}
+	nextName := ws.Name
+	if name != nil {
+		trimmed := strings.TrimSpace(*name)
+		if trimmed != "" {
+			nextName = trimmed
+		}
+	}
+	nextWMEnabled := ws.WatermarkEnabled
+	if watermarkEnabled != nil {
+		nextWMEnabled = *watermarkEnabled
+	}
+	nextWMText := ws.WatermarkText
+	if watermarkText != nil {
+		nextWMText = strings.TrimSpace(*watermarkText)
+	}
+	nextWMOpacity := ws.WatermarkOpacity
+	if watermarkOpacity != nil && *watermarkOpacity >= 0.02 && *watermarkOpacity <= 0.6 {
+		nextWMOpacity = *watermarkOpacity
+	}
+	nextWMAngle := ws.WatermarkAngle
+	if watermarkAngle != nil && *watermarkAngle >= -90 && *watermarkAngle <= 90 {
+		nextWMAngle = *watermarkAngle
+	}
+	wmInt := 0
+	if nextWMEnabled {
+		wmInt = 1
+	}
+	_, err = s.db.Exec(
+		`UPDATE ig_workspace SET name = ?, watermark_enabled = ?, watermark_text = ?, watermark_opacity = ?, watermark_angle = ?, updated_at = ? WHERE id = ?`,
+		nextName, wmInt, nextWMText, nextWMOpacity, nextWMAngle, nowUTC(), workspaceID,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return s.GetWorkspace(workspaceID)
 }
