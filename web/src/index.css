@@ -258,3 +258,86 @@
 [data-theme="dark"] [role="dialog"] .border-slate-200 {
   border-color: var(--tk-border);
 }
+
+/* Dark mode semantic protection for editor chrome (preserves .ig-paper-sheet real white paper) */
+.dark .ig-editor-chrome aside,
+[data-theme="dark"] .ig-editor-chrome aside,
+.dark .ig-editor-chrome .ig-toolbar,
+[data-theme="dark"] .ig-editor-chrome .ig-toolbar {
+  background-color: var(--tk-bg-surface);
+  border-color: var(--tk-border);
+  color: var(--tk-text);
+}
+
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-white,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-white {
+  background-color: var(--tk-bg-surface);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-slate-50,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-slate-50\/70,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-slate-50 {
+  background-color: var(--tk-bg-canvas);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-slate-100,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-slate-100 {
+  background-color: var(--tk-bg-muted);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-900,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-800,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-900,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-800 {
+  color: var(--tk-text);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-700,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-600,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-700,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-slate-600 {
+  color: var(--tk-text-secondary);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-slate-200,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-slate-100,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-slate-300,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-slate-200 {
+  border-color: var(--tk-border);
+}
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) input:not([type="color"]):not([type="checkbox"]),
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) textarea,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) select,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) input:not([type="color"]):not([type="checkbox"]),
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) textarea,
+[data-theme="dark"] .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *) select {
+  background-color: var(--tk-bg-elevated);
+  border-color: var(--tk-border-strong);
+  color: var(--tk-text);
+  color-scheme: dark;
+}
+.dark [role="dialog"] .bg-indigo-50,
+.dark [role="dialog"] .bg-indigo-50\/80,
+.dark [role="dialog"] .bg-indigo-50\/50,
+.dark [role="dialog"] .bg-indigo-50\/30,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-indigo-50,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-indigo-50\/80,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).bg-indigo-50\/30 {
+  background-color: var(--tk-brand-soft);
+}
+.dark [role="dialog"] .border-indigo-200,
+.dark [role="dialog"] .border-indigo-300,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-indigo-200,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).border-indigo-300 {
+  border-color: var(--tk-brand-border);
+}
+.dark [role="dialog"] .text-indigo-900,
+.dark [role="dialog"] .text-indigo-800,
+.dark [role="dialog"] .text-indigo-700,
+.dark [role="dialog"] .text-indigo-600,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-indigo-900,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-indigo-700,
+.dark .ig-editor-chrome :not(.ig-paper-sheet):not(.ig-paper-sheet *).text-indigo-600 {
+  color: #c7d2fe;
+}
+.dark .ig-paper-sheet,
+[data-theme="dark"] .ig-paper-sheet {
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}

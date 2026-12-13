@@ -475,17 +475,19 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
               size="sm"
               tone={activeIsPersonal ? 'success' : 'brand'}
               icon={<Users size={12} />}
-              className="shrink-0"
+              className="shrink-0 max-w-[144px] truncate"
             >
               {activeIsPersonal ? '个人空间' : activeWorkspace?.name || '团队空间'}
             </Badge>
 
-            <h1 className="tk-ws-topbar-title truncate">
-              {isMine ? (activeIsPersonal ? '我的报表' : '团队报表') : '官方样板'}
-            </h1>
-            {!isCompact && <span className="tk-ws-count-pill shrink-0">{visible.length}</span>}
+            {!isMedium && (
+              <h1 className="tk-ws-topbar-title truncate">
+                {isMine ? (activeIsPersonal ? '我的报表' : '团队报表') : '官方样板'}
+              </h1>
+            )}
+            {isDesktop && <span className="tk-ws-count-pill shrink-0">{visible.length}</span>}
 
-            {!isCompact && (
+            {isDesktop && (
               <Button
                 size="sm"
                 variant="secondary"
@@ -515,7 +517,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
 
           <div className="tk-ws-topbar-right shrink-0">
             {!isCompact && (
-              <div className="w-[210px]">
+              <div className={isMedium ? 'w-[156px]' : 'w-[210px]'}>
                 <Input
                   size="sm"
                   value={query}

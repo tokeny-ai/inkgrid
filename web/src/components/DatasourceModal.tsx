@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api';
-import { Dialog } from '@tokeny/ui';
+import { Button, ConfirmDialog, Dialog, Input, Select } from '@tokeny/ui';
 
 interface DSItem {
   id: string;
@@ -36,6 +36,7 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
   const [newName, setNewName] = useState('');
   const [newType, setNewType] = useState<'sqlite' | 'mysql' | 'postgres' | 'http'>('postgres');
   const [newDsn, setNewDsn] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<DSItem | null>(null);
 
   // Async handlers read the current selection through refs; closures would see a stale one.
   const selectedIdRef = useRef<string | null>(null);
@@ -156,45 +157,45 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
       <div className="flex flex-1 min-h-0 overflow-hidden text-xs bg-surface text-fg">
           {/* Left DS List */}
           <div className="w-64 shrink-0 border-r border-slate-200 p-3 flex flex-col gap-2 bg-slate-50/70 overflow-y-auto">
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="primary"
+              className="w-full"
+              leadingIcon={<Plus className="w-3.5 h-3.5" />}
               onClick={() => setAdding((v) => !v)}
-              className="w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center justify-center gap-1 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> 新增数据源连接
-            </button>
+              新增数据源连接
+            </Button>
 
             {adding && (
-              <div className="p-2.5 rounded-xl bg-white border border-indigo-200 space-y-2">
-                <input
+              <div className="p-2.5 rounded-xl bg-surface border border-brand-border space-y-2">
+                <Input
+                  size="sm"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="连接名称（如：订单业务库）"
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5"
                 />
-                <select
+                <Select
+                  size="sm"
                   value={saasMode && newType === 'sqlite' ? 'postgres' : newType}
-                  onChange={(e) => setNewType(e.target.value as typeof newType)}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white"
-                >
-                  <option value="postgres">PostgreSQL</option>
-                  <option value="mysql">MySQL</option>
-                  {!saasMode && <option value="sqlite">SQLite</option>}
-                  <option value="http">HTTP REST 接口</option>
-                </select>
-                <input
+                  onValueChange={(v) => setNewType(v as typeof newType)}
+                  options={[
+                    { value: 'postgres', label: 'PostgreSQL' },
+                    { value: 'mysql', label: 'MySQL' },
+                    ...(!saasMode ? [{ value: 'sqlite', label: 'SQLite' }] : []),
+                    { value: 'http', label: 'HTTP REST 接口' },
+                  ]}
+                />
+                <Input
+                  size="sm"
                   value={newDsn}
                   onChange={(e) => setNewDsn(e.target.value)}
                   placeholder={dsnPlaceholder}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-[11px]"
+                  className="font-mono text-[11px]"
                 />
-                <button
-                  type="button"
-                  onClick={handleCreate}
-                  className="w-full py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer"
-                >
+                <Button size="sm" variant="primary" className="w-full" onClick={handleCreate}>
                   保存连接
-                </button>
+                </Button>
               </div>
             )}
 
@@ -215,16 +216,9 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
                 {ds.id !== 'ds_demo_erp' && (
                   <button
                     type="button"
-                    onClick={async (e) => {
+                    onClick={(e) => {
                       e.stopPropagation();
-                      if (!window.confirm(`确定删除数据源「${ds.name}」吗？引用它的模板将无法取数。`)) return;
-                      try {
-                        await api.deleteDatasource(ds.id);
-                      } catch (err) {
-                        setMsg({ ok: false, text: `删除失败：${(err as Error).message}` });
-                        return;
-                      }
-                      refresh();
+                      setPendingDelete(ds);
                     }}
                     className="text-slate-400 hover:text-rose-600 cursor-pointer"
                   >
@@ -244,13 +238,9 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
                     <div className="font-bold text-slate-900 text-sm">{selected.name}</div>
                     <div className="text-[11px] text-slate-500">仅允许只读查询语句（自动拒绝写入或结构变更操作）</div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleTest}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium cursor-pointer"
-                  >
+                  <Button size="sm" variant="secondary" onClick={handleTest}>
                     测试连通性
-                  </button>
+                  </Button>
                 </div>
 
                 {tables.length > 0 && (
@@ -273,13 +263,9 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-700">只读查询预览（支持 `:paramName` 参数占位）</span>
-                    <button
-                      type="button"
-                      onClick={handleRunSQL}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Play className="w-3 h-3" /> 执行查询
-                    </button>
+                    <Button size="sm" variant="primary" leadingIcon={<Play className="w-3 h-3" />} onClick={handleRunSQL}>
+                      执行查询
+                    </Button>
                   </div>
                   <textarea
                     rows={3}
@@ -336,6 +322,26 @@ export const DatasourceModal: React.FC<Props> = ({ open, onClose, saasMode = fal
             )}
           </div>
         </div>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onClose={() => setPendingDelete(null)}
+        title="确认删除数据源"
+        message={pendingDelete ? `确定删除数据源「${pendingDelete.name}」吗？引用它的模板将无法取数。` : ''}
+        confirmLabel="确认删除"
+        danger
+        onConfirm={async () => {
+          if (!pendingDelete) return;
+          const target = pendingDelete;
+          setPendingDelete(null);
+          try {
+            await api.deleteDatasource(target.id);
+          } catch (err) {
+            setMsg({ ok: false, text: `删除失败：${(err as Error).message}` });
+            return;
+          }
+          refresh();
+        }}
+      />
     </Dialog>
   );
 };

@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, type ExcelBatchPreview } from '../api';
-import { Dialog } from '@tokeny/ui';
+import { Button, Dialog } from '@tokeny/ui';
 
 interface Props {
   open: boolean;
@@ -140,13 +140,15 @@ export const ExcelBatchModal: React.FC<Props> = ({ open, onClose, templateId, te
                   导出与当前模板绑定字段一致的示例 CSV，填入业务数据后上传即可。
                 </p>
               </div>
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="secondary"
+                className="mt-3 w-full"
+                leadingIcon={<Download className="w-3.5 h-3.5 text-brand" />}
                 onClick={() => api.downloadSampleCSV(templateId, templateName)}
-                className="mt-3 w-full py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5 text-indigo-600" /> 下载示例 CSV
-              </button>
+                下载示例 CSV
+              </Button>
             </div>
 
             <label className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 hover:bg-indigo-50/60 p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition-colors">
@@ -178,15 +180,16 @@ export const ExcelBatchModal: React.FC<Props> = ({ open, onClose, templateId, te
                   一键载入当前模板的示例记录，立即预览多页合并输出效果。
                 </p>
               </div>
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="primary"
+                className="mt-3 w-full"
+                loading={parsing}
+                leadingIcon={<Sparkles className="w-3.5 h-3.5" />}
                 onClick={loadDemoCSV}
-                disabled={parsing}
-                className="mt-3 w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                {parsing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                 载入示例数据试跑
-              </button>
+              </Button>
             </div>
           </div>
 

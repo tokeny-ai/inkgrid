@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Switch } from '@tokeny/ui';
+import { Input, ProSlider, Switch } from '@tokeny/ui';
 import type { PageSetup } from '../types';
 
 type WatermarkConfig = NonNullable<PageSetup['watermark']>;
@@ -123,20 +123,16 @@ export const WatermarkSettings: React.FC<Props> = ({ watermark, onChange }) => {
             </div>
           </div>
 
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] text-fg-secondary">
-              <span>透明度</span>
-              <span className="font-mono tabular-nums">{Math.round((current.opacity ?? 0.2) * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={5}
-              max={60}
-              value={Math.round((current.opacity ?? 0.2) * 100)}
-              onChange={(e) => patch({ opacity: Number(e.target.value) / 100 })}
-              className="w-full accent-indigo-600 cursor-pointer"
-            />
-          </div>
+          <ProSlider
+            label="透明度"
+            min={5}
+            max={60}
+            step={1}
+            defaultValue={20}
+            unit="%"
+            value={Math.round((current.opacity ?? 0.2) * 100)}
+            onChange={(v) => patch({ opacity: v / 100 })}
+          />
         </div>
       )}
     </div>

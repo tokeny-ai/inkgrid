@@ -16,6 +16,7 @@ import {
   Plus,
   QrCode,
   Search,
+  SlidersHorizontal,
   Square,
   Table2,
   Trash2,
@@ -26,6 +27,7 @@ import {
 import { api } from '../api';
 import { CSS_PX_PER_MM, FormElement, PAPER_PRESETS, PaperPreset, Template, ptToPx } from '../types';
 import { withPaperPreset } from '../lib/pageSetup';
+import { Button, ProSlider, Switch, useWindowSizeClass } from '@tokeny/ui';
 import { WatermarkSettings } from './WatermarkSettings';
 
 const PX_PER_MM = CSS_PX_PER_MM;
@@ -405,14 +407,31 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
     setCtxMenu({ x: e.clientX, y: e.clientY, elementId: el.id, canvasMmX: el.xMm, canvasMmY: el.yMm });
   };
 
+  const { isExpanded: isDesktop } = useWindowSizeClass();
+  const [mobilePane, setMobilePane] = useState<'left' | 'right' | null>(null);
+
   return (
     <div
       ref={rootRef}
-      className="flex flex-1 min-h-0 overflow-hidden"
+      className="relative flex flex-1 min-h-0 overflow-hidden"
       onMouseMove={handleMouseMove}
     >
+      {!isDesktop && mobilePane && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px]"
+          onClick={() => setMobilePane(null)}
+        />
+      )}
       {/* Left Panel: Switchable Component Layer Tree & Element Toolbox */}
-      <aside className="w-56 xl:w-64 shrink-0 border-r border-slate-200 bg-white flex flex-col">
+      <aside
+        className={
+          isDesktop
+            ? 'w-56 xl:w-64 shrink-0 border-r border-line bg-surface flex flex-col'
+            : mobilePane === 'left'
+              ? 'fixed inset-y-12 left-0 z-40 w-[min(300px,85vw)] border-r border-line bg-surface flex flex-col shadow-2xl'
+              : 'hidden'
+        }
+      >
         <div className="flex border-b border-slate-200 text-xs font-semibold">
           <button
             onClick={() => setLeftTab('tree')}
@@ -545,31 +564,26 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                 />
               </label>
               {form.background && (
-                <>
-                  <div>
-                    <div className="flex justify-between text-[11px] text-slate-500">
-                      <span>底图透明度</span>
-                      <span>{Math.round((form.background.opacity ?? 0.45) * 100)}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={1}
-                      step={0.05}
-                      value={form.background.opacity ?? 0.45}
-                      onChange={(e) => mutateForm((d) => { d.form!.background!.opacity = Number(e.target.value); })}
-                      className="w-full"
+                <div className="space-y-2.5 pt-1">
+                  <ProSlider
+                    label="底图透明度"
+                    min={10}
+                    max={100}
+                    step={5}
+                    defaultValue={45}
+                    unit="%"
+                    value={Math.round((form.background.opacity ?? 0.45) * 100)}
+                    onChange={(v) => mutateForm((d) => { d.form!.background!.opacity = v / 100; })}
+                  />
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-fg-secondary">
+                    <span>打印 PDF 时隐藏底图</span>
+                    <Switch
+                      size="sm"
+                      checked={!form.background.printBackground}
+                      onChange={(v) => mutateForm((d) => { d.form!.background!.printBackground = !v; })}
                     />
                   </div>
-                  <label className="flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!form.background.printBackground}
-                      onChange={(e) => mutateForm((d) => { d.form!.background!.printBackground = !e.target.checked; })}
-                    />
-                    <span>打印 PDF 时隐藏底图</span>
-                  </label>
-                </>
+                </div>
               )}
             </div>
           </div>
@@ -584,7 +598,27 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
       {/* Center Column: Quick Action Bar + Millimeter Canvas */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Contextual Quick Action Strip */}
-        <div className="h-9 shrink-0 bg-white border-b border-slate-200 px-3 flex items-center justify-between text-xs">
+        <div className="ig-toolbar min-h-9 shrink-0 bg-surface border-b border-line px-3 py-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+          {!isDesktop && (
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                size="sm"
+                variant={mobilePane === 'left' ? 'soft' : 'secondary'}
+                leadingIcon={<Layers className="w-3.5 h-3.5" />}
+                onClick={() => setMobilePane((p) => (p === 'left' ? null : 'left'))}
+              >
+                组件
+              </Button>
+              <Button
+                size="sm"
+                variant={mobilePane === 'right' ? 'soft' : 'secondary'}
+                leadingIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+                onClick={() => setMobilePane((p) => (p === 'right' ? null : 'right'))}
+              >
+                属性
+              </Button>
+            </div>
+          )}
           {selected ? (
             <div className="flex items-center gap-1.5">
               <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">
@@ -656,7 +690,7 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                 const mmY = round2((e.clientY - rect.top) / scale);
                 setCtxMenu({ x: e.clientX, y: e.clientY, elementId: null, canvasMmX: mmX, canvasMmY: mmY });
               }}
-              className="relative isolate bg-white shadow-lg border border-slate-300 overflow-hidden select-none"
+              className="ig-paper-sheet relative isolate bg-white shadow-lg border border-slate-300 overflow-hidden select-none"
               style={{ width: pageW * scale, height: pageH * scale }}
             >
               {showBg && bgSrc && (
@@ -913,7 +947,15 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
       </div>
 
       {/* Right Precision Inspector */}
-      <aside className="w-64 xl:w-72 shrink-0 border-l border-slate-200 bg-white flex flex-col">
+      <aside
+        className={
+          isDesktop
+            ? 'w-64 xl:w-72 shrink-0 border-l border-line bg-surface flex flex-col'
+            : mobilePane === 'right'
+              ? 'fixed inset-y-12 right-0 z-40 w-[min(300px,85vw)] border-l border-line bg-surface flex flex-col shadow-2xl'
+              : 'hidden'
+        }
+      >
         <div className="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-700">
           <span>{selected ? `组件属性 · ${kindLabel(selected.kind)}` : '纸张与打印设置'}</span>
           {selected && (

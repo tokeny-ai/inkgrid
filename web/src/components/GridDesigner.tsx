@@ -14,9 +14,11 @@ import {
   Layers,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Split,
   Trash2,
 } from 'lucide-react';
+import { Button, useWindowSizeClass } from '@tokeny/ui';
 import {
   BandType,
   BorderSet,
@@ -601,12 +603,28 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
     return BAND_ORDER.map((b) => ({ band: b, cells: groups.get(b) || [] })).filter((g) => g.cells.length > 0);
   }, [grid.cells, grid.rows]);
 
+  const { isExpanded: isDesktop } = useWindowSizeClass();
+  const [mobilePane, setMobilePane] = useState<'left' | 'right' | null>(null);
   const fxBarValue = cellEditText(activeCell);
 
   return (
-    <div ref={rootRef} className="flex flex-1 min-h-0 overflow-hidden">
+    <div ref={rootRef} className="relative flex flex-1 min-h-0 overflow-hidden">
+      {!isDesktop && mobilePane && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px]"
+          onClick={() => setMobilePane(null)}
+        />
+      )}
       {/* Left Panel: Cell Outline Tree + Dataset Field Tree */}
-      <aside className="w-56 xl:w-64 shrink-0 border-r border-slate-200 bg-white flex flex-col">
+      <aside
+        className={
+          isDesktop
+            ? 'w-56 xl:w-64 shrink-0 border-r border-line bg-surface flex flex-col'
+            : mobilePane === 'left'
+              ? 'fixed inset-y-12 left-0 z-40 w-[min(300px,85vw)] border-r border-line bg-surface flex flex-col shadow-2xl'
+              : 'hidden'
+        }
+      >
         <div className="flex border-b border-slate-200 text-xs font-semibold">
           <button
             onClick={() => setLeftTab('tree')}
@@ -704,7 +722,27 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
       {/* Center Column: Excel-style Formula Bar + Mini Formatting Toolbar + Grid Sheet */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Excel-style Formula Bar & Quick Toolbar */}
-        <div className="bg-white border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center gap-1.5 text-xs shrink-0">
+        <div className="ig-toolbar bg-surface border-b border-line px-3 py-1.5 flex flex-wrap items-center gap-1.5 text-xs shrink-0">
+          {!isDesktop && (
+            <div className="flex items-center gap-1 shrink-0">
+              <Button
+                size="sm"
+                variant={mobilePane === 'left' ? 'soft' : 'secondary'}
+                leadingIcon={<Layers className="w-3.5 h-3.5" />}
+                onClick={() => setMobilePane((p) => (p === 'left' ? null : 'left'))}
+              >
+                大纲
+              </Button>
+              <Button
+                size="sm"
+                variant={mobilePane === 'right' ? 'soft' : 'secondary'}
+                leadingIcon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+                onClick={() => setMobilePane((p) => (p === 'right' ? null : 'right'))}
+              >
+                属性
+              </Button>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 flex-1 min-w-[200px]">
             <span className="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded min-w-[40px] text-center shrink-0">
               {coordToA1(activeRow, activeCol)}
@@ -742,8 +780,8 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
           </div>
         </div>
 
-        <main className="flex-1 overflow-auto ig-canvas-bg p-6">
-          <div className="inline-block bg-white rounded-xl shadow-md border border-slate-200/90 p-5">
+        <main className="flex-1 overflow-auto ig-canvas-bg p-3 sm:p-6">
+          <div className="ig-paper-sheet inline-block bg-white rounded-xl shadow-md border border-slate-200/90 p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between text-xs text-slate-500">
               <div className="flex items-center gap-2">
                 <span className="font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
@@ -1107,7 +1145,15 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
       </div>
 
       {/* Right Property Inspector */}
-      <aside className="w-64 xl:w-72 shrink-0 border-l border-slate-200 bg-white flex flex-col">
+      <aside
+        className={
+          isDesktop
+            ? 'w-64 xl:w-72 shrink-0 border-l border-line bg-surface flex flex-col'
+            : mobilePane === 'right'
+              ? 'fixed inset-y-12 right-0 z-40 w-[min(300px,85vw)] border-l border-line bg-surface flex flex-col shadow-2xl'
+              : 'hidden'
+        }
+      >
         <div className="flex border-b border-slate-200 text-xs font-medium">
           <button onClick={() => setRightTab('cell')} className={`flex-1 py-2.5 ${rightTab === 'cell' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-slate-500'}`}>
             单元格 ({coordToA1(activeRow, activeCol)})

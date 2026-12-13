@@ -44,11 +44,11 @@ function renderInline(text: string, keyBase: string): React.ReactNode[] {
     const key = `${keyBase}_${m.index}`;
     out.push(
       m[1] !== undefined ? (
-        <strong key={key} className="font-semibold text-slate-900">
+        <strong key={key} className="font-semibold text-fg">
           {m[1]}
         </strong>
       ) : (
-        <code key={key} className="rounded bg-slate-100 px-1 py-px font-mono text-[11.5px] text-slate-700">
+        <code key={key} className="rounded bg-muted px-1 py-px font-mono text-[11.5px] text-fg-secondary">
           {m[2]}
         </code>
       ),
@@ -72,7 +72,7 @@ export function AgentProse({ text }: { text: string }) {
         const heading = /^#{1,6}\s+(.*)$/.exec(line);
         if (heading) {
           return (
-            <span key={key} className="font-semibold text-slate-900">
+            <span key={key} className="font-semibold text-fg">
               {renderInline(heading[1], key)}
               {nl}
             </span>
@@ -268,20 +268,20 @@ const ProcessRow: React.FC<{ item: ProcessItem; onPreview: (url: string) => void
       )}
 
       {hasBody && open && (
-        <div className="mt-1 mb-1.5 cursor-text select-text space-y-1.5 rounded-lg border border-slate-200/70 bg-slate-50/90 px-2.5 py-2 text-[11px] text-slate-600">
+        <div className="mt-1 mb-1.5 cursor-text select-text space-y-1.5 rounded-lg border border-line bg-canvas px-2.5 py-2 text-[11px] text-fg-secondary">
           {item.bodyText ? (
-            <p className="max-h-[240px] overflow-y-auto whitespace-pre-wrap break-words leading-relaxed text-slate-500">
+            <p className="max-h-[240px] overflow-y-auto whitespace-pre-wrap break-words leading-relaxed text-fg-secondary">
               {item.bodyText}
             </p>
           ) : isThinking && item.status === 'running' ? (
-            <p className="text-slate-400">正在等待模型输出思考过程...</p>
+            <p className="text-fg-muted">正在等待模型输出思考过程...</p>
           ) : null}
           {item.chips && item.chips.length > 1 && (
             <div className="flex flex-wrap gap-1">
               {item.chips.map((label, idx) => (
                 <span
                   key={`${label}_${idx}`}
-                  className="inline-flex items-center rounded-md border border-slate-200/80 bg-white px-1.5 py-0.5 text-[10.5px] font-medium text-slate-700"
+                  className="inline-flex items-center rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10.5px] font-medium text-fg-secondary"
                 >
                   {label}
                 </span>
@@ -520,7 +520,7 @@ export const CopilotTurnList: React.FC<CopilotTurnListProps> = ({
                     <button
                       type="button"
                       onClick={onRefreshQuota}
-                      className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100/60 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300/60 bg-surface px-2.5 py-1 text-[11px] font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 cursor-pointer"
                     >
                       <RefreshCw className="h-3 w-3" />
                       <span>刷新积分</span>
@@ -532,7 +532,7 @@ export const CopilotTurnList: React.FC<CopilotTurnListProps> = ({
                       onClick={() => onRetry(userTurn)}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                         noCredits
-                          ? 'border border-amber-200 bg-white text-amber-800 hover:bg-amber-100/60'
+                          ? 'border border-amber-300/60 bg-surface text-amber-700 dark:text-amber-300 hover:bg-amber-500/10'
                           : 'bg-rose-600 text-white hover:bg-rose-500'
                       }`}
                     >
@@ -544,7 +544,7 @@ export const CopilotTurnList: React.FC<CopilotTurnListProps> = ({
                     <button
                       type="button"
                       onClick={() => onRevert(turn.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-fg-secondary hover:border-line-strong hover:bg-muted hover:text-fg cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" />
                       <span>撤销本次修改</span>
@@ -554,7 +554,7 @@ export const CopilotTurnList: React.FC<CopilotTurnListProps> = ({
                     <button
                       type="button"
                       onClick={onOpenSettings}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-indigo-300 hover:text-indigo-600 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-fg-secondary hover:border-brand hover:text-brand cursor-pointer"
                     >
                       <KeyRound className="h-3 w-3" />
                       <span>检查模型配置</span>
@@ -568,7 +568,7 @@ export const CopilotTurnList: React.FC<CopilotTurnListProps> = ({
             )}
 
             {turn.status !== 'error' && turn.text && segments.length === 0 && !isStreaming && (
-              <div className="whitespace-pre-wrap break-words text-[12.5px] leading-[1.68] text-slate-800">
+              <div className="whitespace-pre-wrap break-words text-[12.5px] leading-[1.68] text-fg">
                 <AgentProse text={turn.text} />
               </div>
             )}

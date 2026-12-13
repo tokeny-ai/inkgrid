@@ -1451,54 +1451,44 @@ function InkGridAppInner({
         </div>
       </header>
 
-      {/* Main Editor Body (Optional Quick Sidebar + Center Stage + Docked AI Panel); anchors the AI launcher */}
-      <div className="relative flex flex-1 min-h-0 overflow-hidden">
+      {/* Main Editor Body (Optional Quick Sidebar + Center Stage); anchors the AI launcher */}
+      <div className="ig-editor-chrome relative flex flex-1 min-h-0 overflow-hidden">
         {sidebarOpen && (
-          <aside className="w-60 shrink-0 border-r border-slate-200 bg-white flex flex-col">
-            <div className="p-2.5 border-b border-slate-100 space-y-2">
+          <aside
+            className={
+              isCompactEditor
+                ? 'fixed inset-y-12 left-0 z-40 w-[min(280px,84vw)] border-r border-line bg-surface flex flex-col shadow-2xl'
+                : 'w-60 shrink-0 border-r border-line bg-surface flex flex-col'
+            }
+          >
+            <div className="p-2.5 border-b border-line space-y-2">
               <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleCreateNew('grid')}
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-indigo-50/80 text-indigo-700 border border-indigo-200/70 hover:bg-indigo-100 text-xs font-medium cursor-pointer"
-                >
-                  <Plus size={14} /> 网格报表
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleCreateNew('form')}
-                  className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200/70 text-xs font-medium cursor-pointer"
-                >
-                  <Plus size={14} /> 单据套打
-                </button>
+                <Button size="sm" variant="soft" leadingIcon={<Plus size={13} />} onClick={() => handleCreateNew('grid')}>
+                  网格报表
+                </Button>
+                <Button size="sm" variant="secondary" leadingIcon={<Plus size={13} />} onClick={() => handleCreateNew('form')}>
+                  单据套打
+                </Button>
               </div>
               <div className="relative">
-                <Search size={14} className="text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search size={14} className="text-fg-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   value={sidebarQuery}
                   onChange={(e) => setSidebarQuery(e.target.value)}
                   placeholder={sidebarSource === 'mine' ? '搜索我的报表...' : '搜索官方样板...'}
-                  className="w-full pl-8 pr-2 py-1 text-xs rounded-md border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none"
+                  className="w-full h-8 pl-8 pr-2 text-xs rounded-lg border border-line bg-canvas text-fg focus:bg-surface focus:border-brand focus:outline-none"
                 />
               </div>
-              <div className="flex bg-slate-100 p-0.5 rounded-md text-[11px]">
-                {([
-                  ['mine', '我的报表', templates.filter((t) => !t.isBuiltin).length],
-                  ['samples', '官方样板', templates.filter((t) => t.isBuiltin).length],
-                ] as const).map(([k, lbl, n]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setSidebarSource(k)}
-                    className={`flex-1 py-1 rounded font-medium cursor-pointer ${
-                      sidebarSource === k ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'
-                    }`}
-                  >
-                    {lbl}
-                    <span className="ml-1 tabular-nums opacity-60">{n}</span>
-                  </button>
-                ))}
-              </div>
+              <Segmented
+                size="sm"
+                className="w-full"
+                value={sidebarSource}
+                onValueChange={(v) => setSidebarSource(v as 'mine' | 'samples')}
+                options={[
+                  { value: 'mine', label: `我的 ${templates.filter((t) => !t.isBuiltin).length}` },
+                  { value: 'samples', label: `样板 ${templates.filter((t) => t.isBuiltin).length}` },
+                ]}
+              />
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
@@ -1507,21 +1497,24 @@ function InkGridAppInner({
                 return (
                   <div
                     key={item.id}
-                    onClick={() => navigate(`/editor/${encodeURIComponent(item.id)}`)}
+                    onClick={() => {
+                      navigate(`/editor/${encodeURIComponent(item.id)}`);
+                      if (isCompactEditor) setSidebarOpen(false);
+                    }}
                     className={`group rounded-lg p-2 cursor-pointer border transition-colors ${
                       isAct
-                        ? 'bg-indigo-50/80 border-indigo-200'
-                        : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200'
+                        ? 'bg-brand-soft border-brand-border'
+                        : 'bg-surface border-transparent hover:bg-muted hover:border-line'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-1">
                       <div className="flex items-center gap-1.5 min-w-0">
                         {item.mode === 'grid' ? (
-                          <FileSpreadsheet size={14} className="text-indigo-600 shrink-0" />
+                          <FileSpreadsheet size={14} className="text-brand shrink-0" />
                         ) : (
-                          <LayoutGrid size={14} className="text-slate-500 shrink-0" />
+                          <LayoutGrid size={14} className="text-fg-muted shrink-0" />
                         )}
-                        <span className={`text-xs font-semibold truncate ${isAct ? 'text-indigo-900' : 'text-slate-800'}`}>
+                        <span className={`text-xs font-semibold truncate ${isAct ? 'text-brand' : 'text-fg'}`}>
                           {item.name}
                         </span>
                       </div>
@@ -1529,13 +1522,13 @@ function InkGridAppInner({
                         <button
                           type="button"
                           onClick={(e) => handleDelete(item.id, e)}
-                          className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-600 cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 text-fg-muted hover:text-rose-600 cursor-pointer"
                         >
                           <Trash2 size={12} />
                         </button>
                       )}
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5 text-[10px] text-slate-400">
+                    <div className="mt-1 flex items-center gap-1.5 text-[10px] text-fg-muted">
                       <span className="font-mono">{item.paper}</span>
                     </div>
                   </div>

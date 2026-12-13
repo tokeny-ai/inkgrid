@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { api, saasSession, type SaaSOverview, type SaaSWorkspace } from '../api';
 import { formatDisplayEmail } from '../tokeny';
-import { Dialog } from '@tokeny/ui';
+import { Button, Dialog, Input, Select } from '@tokeny/ui';
 
 interface Props {
   open: boolean;
@@ -284,7 +284,7 @@ resp, err := http.DefaultClient.Do(req)`,
       <div className="flex flex-col flex-1 min-h-0 bg-surface text-fg">
 
         {/* Navigation Tabs */}
-        <div className="px-5 pt-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div className="px-5 pt-2 bg-canvas border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-1 text-xs font-semibold">
             {(isSso
               ? ([
@@ -304,8 +304,8 @@ resp, err := http.DefaultClient.Do(req)`,
                 onClick={() => setTab(id)}
                 className={`px-3.5 py-2 rounded-t-lg flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer ${
                   tab === id
-                    ? 'bg-white text-indigo-700 border-indigo-600'
-                    : 'text-slate-500 border-transparent hover:text-slate-800'
+                    ? 'bg-surface text-brand border-brand'
+                    : 'text-fg-secondary border-transparent hover:text-fg'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" /> {label}
@@ -343,17 +343,15 @@ resp, err := http.DefaultClient.Do(req)`,
                   <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                     <Building2 className="w-4 h-4 text-indigo-600" /> 当前工作空间
                   </div>
-                  <select
+                  <Select
+                    size="sm"
                     value={overview.workspace.id}
-                    onChange={(e) => handleSwitchWorkspace(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
-                  >
-                    {overview.workspaces.map((w) => (
-                      <option key={w.id} value={w.id}>
-                        {isSso ? `${w.name} (${w.id})` : `${w.name} (${w.plan.toUpperCase()} · ${w.id})`}
-                      </option>
-                    ))}
-                  </select>
+                    onValueChange={(v) => { if (v) void handleSwitchWorkspace(v); }}
+                    options={overview.workspaces.map((w) => ({
+                      value: w.id,
+                      label: isSso ? `${w.name} (${w.id})` : `${w.name} (${w.plan.toUpperCase()} · ${w.id})`,
+                    }))}
+                  />
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span>并发速率上限：<b>{overview.workspace.rpmLimit} 次/分钟</b></span>
                     {!isSso && (
@@ -373,31 +371,32 @@ resp, err := http.DefaultClient.Do(req)`,
                   <div className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                     <Plus className="w-4 h-4 text-indigo-600" /> 新建独立工作空间
                   </div>
-                  <div className="flex gap-2">
-                    <input
-                      value={newWsName}
-                      onChange={(e) => setNewWsName(e.target.value)}
-                      placeholder="例如：华东业务部 / 仓储打单空间"
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
-                    />
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 min-w-0">
+                      <Input
+                        size="sm"
+                        value={newWsName}
+                        onChange={(e) => setNewWsName(e.target.value)}
+                        placeholder="例如：华东业务部 / 仓储打单空间"
+                      />
+                    </div>
                     {!isSso && !overview.saasMode && (
-                      <select
-                        value={newWsPlan}
-                        onChange={(e) => setNewWsPlan(e.target.value as SaaSWorkspace['plan'])}
-                        className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white"
-                      >
-                        <option value="free">Free</option>
-                        <option value="pro">Pro</option>
-                        <option value="team">Team</option>
-                      </select>
+                      <div className="w-[96px] shrink-0">
+                        <Select
+                          size="sm"
+                          value={newWsPlan}
+                          onValueChange={(v) => setNewWsPlan(v as SaaSWorkspace['plan'])}
+                          options={[
+                            { value: 'free', label: 'Free' },
+                            { value: 'pro', label: 'Pro' },
+                            { value: 'team', label: 'Team' },
+                          ]}
+                        />
+                      </div>
                     )}
-                    <button
-                      type="button"
-                      onClick={handleCreateWorkspace}
-                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 cursor-pointer"
-                    >
+                    <Button size="sm" variant="primary" onClick={handleCreateWorkspace} className="shrink-0">
                       创建
-                    </button>
+                    </Button>
                   </div>
                   <div className="text-[11px] text-slate-400">
                     不同工作空间的自定义模板、API Key 与数据源彼此独立隔离。
