@@ -239,7 +239,7 @@ export default function App() {
   const toggleTheme = useCallback(() => setTheme((t) => (t === 'dark' ? 'light' : 'dark')), []);
 
   return (
-    <ThemeProvider theme={theme} size="md">
+    <ThemeProvider theme={theme} size="md" syncDocument>
       <ErrorBoundary>
         <InkGridAppInner theme={theme} onToggleTheme={toggleTheme} />
       </ErrorBoundary>

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 @import "@tokeny/ui/v4.css";
+@source "../node_modules/@tokeny/ui/src";
 @source "../node_modules/@tokeny/ui/dist";
 
 @font-face {
@@ -226,37 +227,37 @@
   background: transparent;
 }
 
-.dark [role="dialog"] .bg-white,
-[data-theme="dark"] [role="dialog"] .bg-white {
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-white,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .bg-white {
   background-color: var(--tk-bg-surface);
 }
-.dark [role="dialog"] .bg-slate-50,
-.dark [role="dialog"] .bg-slate-50\/70,
-.dark [role="dialog"] .bg-slate-50\/60,
-.dark [role="dialog"] .bg-slate-50\/50,
-[data-theme="dark"] [role="dialog"] .bg-slate-50 {
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-slate-50,
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-slate-50\/70,
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-slate-50\/60,
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-slate-50\/50,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .bg-slate-50 {
   background-color: var(--tk-bg-canvas);
 }
-.dark [role="dialog"] .bg-slate-100,
-[data-theme="dark"] [role="dialog"] .bg-slate-100 {
+.dark :is([role="dialog"], dialog.tk-dialog) .bg-slate-100,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .bg-slate-100 {
   background-color: var(--tk-bg-muted);
 }
-.dark [role="dialog"] .text-slate-900,
-.dark [role="dialog"] .text-slate-800,
-[data-theme="dark"] [role="dialog"] .text-slate-900,
-[data-theme="dark"] [role="dialog"] .text-slate-800 {
+.dark :is([role="dialog"], dialog.tk-dialog) .text-slate-900,
+.dark :is([role="dialog"], dialog.tk-dialog) .text-slate-800,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .text-slate-900,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .text-slate-800 {
   color: var(--tk-text);
 }
-.dark [role="dialog"] .text-slate-700,
-.dark [role="dialog"] .text-slate-600,
-[data-theme="dark"] [role="dialog"] .text-slate-700,
-[data-theme="dark"] [role="dialog"] .text-slate-600 {
+.dark :is([role="dialog"], dialog.tk-dialog) .text-slate-700,
+.dark :is([role="dialog"], dialog.tk-dialog) .text-slate-600,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .text-slate-700,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .text-slate-600 {
   color: var(--tk-text-secondary);
 }
-.dark [role="dialog"] .border-slate-200,
-.dark [role="dialog"] .border-slate-300,
-.dark [role="dialog"] .border-slate-100,
-[data-theme="dark"] [role="dialog"] .border-slate-200 {
+.dark :is([role="dialog"], dialog.tk-dialog) .border-slate-200,
+.dark :is([role="dialog"], dialog.tk-dialog) .border-slate-300,
+.dark :is([role="dialog"], dialog.tk-dialog) .border-slate-100,
+[data-theme="dark"] :is([role="dialog"], dialog.tk-dialog) .border-slate-200 {
   border-color: var(--tk-border);
 }
 
