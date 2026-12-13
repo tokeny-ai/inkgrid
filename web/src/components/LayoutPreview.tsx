@@ -269,28 +269,28 @@ export const LayoutPreview: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           {/* Print Offset Fine-Tuning ONLY in Form (Pre-printed) Mode */}
           {isFormMode && (
-            <div className="flex items-center gap-1.5 pr-2 mr-0.5 border-r border-slate-200">
-              <span className="text-slate-500 flex items-center gap-1">
+            <div className="flex items-center gap-1.5 pr-2 mr-0.5 border-r border-line">
+              <span className="text-fg-secondary flex items-center gap-1">
                 <SlidersHorizontal className="w-3.5 h-3.5" /> 进纸偏移(mm):
               </span>
               <label className="flex items-center gap-1">
-                <span className="text-slate-400">X</span>
+                <span className="text-fg-muted">X</span>
                 <input
                   type="number"
                   step="0.2"
                   value={offsetX}
                   onChange={(e) => setOffsetX(Number(e.target.value))}
-                  className="w-14 rounded-md border border-slate-200 px-1.5 py-0.5 font-mono text-center"
+                  className="w-14 h-8 rounded-lg border border-line bg-surface text-fg px-1.5 font-mono text-center focus:border-brand focus:outline-none"
                 />
               </label>
               <label className="flex items-center gap-1">
-                <span className="text-slate-400">Y</span>
+                <span className="text-fg-muted">Y</span>
                 <input
                   type="number"
                   step="0.2"
                   value={offsetY}
                   onChange={(e) => setOffsetY(Number(e.target.value))}
-                  className="w-14 rounded-md border border-slate-200 px-1.5 py-0.5 font-mono text-center"
+                  className="w-14 h-8 rounded-lg border border-line bg-surface text-fg px-1.5 font-mono text-center focus:border-brand focus:outline-none"
                 />
               </label>
             </div>
@@ -329,7 +329,7 @@ export const LayoutPreview: React.FC<Props> = ({
           )}
 
           {pairCode !== null ? (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <input
                 autoFocus
                 inputMode="numeric"
@@ -338,31 +338,26 @@ export const LayoutPreview: React.FC<Props> = ({
                 onChange={(e) => setPairCode(e.target.value.replace(/\D/g, ''))}
                 onKeyDown={(e) => e.key === 'Enter' && handleConfirmPair()}
                 placeholder="6 位配对码"
-                className="w-24 rounded-md border border-slate-200 px-1.5 py-0.5 font-mono text-center"
+                className="w-24 h-8 rounded-lg border border-line bg-surface text-fg px-2 font-mono text-center focus:border-brand focus:outline-none"
               />
-              <button
-                type="button"
-                onClick={handleConfirmPair}
-                disabled={pairCode.length !== 6 || checkingAgent}
-                className="px-2.5 py-1 rounded-lg bg-indigo-600 text-white disabled:opacity-50 cursor-pointer"
-              >
+              <Button size="sm" variant="primary" disabled={pairCode.length !== 6 || checkingAgent} onClick={handleConfirmPair}>
                 配对
-              </button>
-              <button type="button" onClick={() => setPairCode(null)} className="px-1.5 py-1 text-slate-400 hover:text-slate-700 cursor-pointer">
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setPairCode(null)}>
                 取消
-              </button>
+              </Button>
             </div>
           ) : (
             !silentReady && !cloudMode && (isFormMode || agent.online) && (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="secondary"
+                loading={checkingAgent}
+                leadingIcon={<RefreshCw className="w-3.5 h-3.5" />}
                 onClick={handleProbeSilentAgent}
-                disabled={checkingAgent}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1 cursor-pointer"
               >
-                <RefreshCw className={`w-3 h-3 ${checkingAgent ? 'animate-spin' : ''}`} />
-                <span>{agent.online ? '配对静默打印' : '连接静默打印'}</span>
-              </button>
+                {agent.online ? '配对静默打印' : '连接静默打印'}
+              </Button>
             )
           )}
 

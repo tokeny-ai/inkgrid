@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, type ExcelBatchPreview } from '../api';
-import { Button, Dialog } from '@tokeny/ui';
+import { Button, Dialog, Select } from '@tokeny/ui';
 
 interface Props {
   open: boolean;
@@ -239,18 +239,19 @@ export const ExcelBatchModal: React.FC<Props> = ({ open, onClose, templateId, te
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {preview.templateFields.slice(0, 12).map((tf) => (
-                      <div key={tf} className="flex items-center gap-1.5 text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-                        <span className="font-mono text-indigo-700 truncate flex-1" title={tf}>{tf}</span>
-                        <select
-                          value={mapping[tf] || ''}
-                          onChange={(e) => setMapping((prev) => ({ ...prev, [tf]: e.target.value }))}
-                          className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] max-w-[95px]"
-                        >
-                          <option value="">(保持默认)</option>
-                          {preview.headers.map((h) => (
-                            <option key={h} value={h}>{h}</option>
-                          ))}
-                        </select>
+                      <div key={tf} className="flex items-center gap-1.5 text-[11px] bg-canvas border border-line rounded-lg px-2 py-1">
+                        <span className="font-mono text-brand truncate flex-1" title={tf}>{tf}</span>
+                        <div className="w-[104px] shrink-0">
+                          <Select
+                            size="sm"
+                            value={mapping[tf] || '__default__'}
+                            onValueChange={(v) => setMapping((prev) => ({ ...prev, [tf]: !v || v === '__default__' ? '' : v }))}
+                            options={[
+                              { value: '__default__', label: '(保持默认)' },
+                              ...preview.headers.map((h) => ({ value: h, label: h })),
+                            ]}
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>

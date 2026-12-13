@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { api, saasSession, type SaaSOverview, type SaaSWorkspace } from '../api';
 import { formatDisplayEmail } from '../tokeny';
-import { Button, Dialog, Input, Select } from '@tokeny/ui';
+import { Button, Checkbox, Dialog, Input, Select } from '@tokeny/ui';
 
 interface Props {
   open: boolean;
@@ -532,36 +532,38 @@ resp, err := http.DefaultClient.Do(req)`,
           {overview && tab === 'apikeys' && (
             <div className="space-y-4">
               {/* Create Key Bar */}
-              <div className="rounded-xl border border-slate-200 p-4 bg-slate-50/60 flex flex-wrap items-center gap-2.5">
-                <input
-                  value={newKeyName}
-                  onChange={(e) => setNewKeyName(e.target.value)}
-                  placeholder="密钥备注名称（如：ERP 生产环境 / 订单系统）"
-                  className="flex-1 min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
-                />
-                <div className="flex items-center gap-2 text-xs text-slate-600">
-                  <span className="text-slate-400">权限：</span>
+              <div className="rounded-xl border border-line p-4 bg-canvas flex flex-wrap items-center gap-2.5">
+                <div className="flex-1 min-w-[200px]">
+                  <Input
+                    size="sm"
+                    value={newKeyName}
+                    onChange={(e) => setNewKeyName(e.target.value)}
+                    placeholder="密钥备注名称（如：ERP 生产环境 / 订单系统）"
+                  />
+                </div>
+                <div className="flex items-center gap-3 text-xs text-fg-secondary">
+                  <span className="text-fg-muted">权限：</span>
                   {API_KEY_SCOPES.map(([scope, label]) => (
-                    <label key={scope} className="inline-flex items-center gap-1 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={newKeyScopes.includes(scope)}
-                        onChange={(e) =>
-                          setNewKeyScopes((cur) => (e.target.checked ? [...cur, scope] : cur.filter((s) => s !== scope)))
-                        }
-                      />
-                      <span>{label}</span>
-                    </label>
+                    <Checkbox
+                      key={scope}
+                      size="sm"
+                      label={label}
+                      checked={newKeyScopes.includes(scope)}
+                      onChange={(checked) =>
+                        setNewKeyScopes((cur) => (checked ? [...cur, scope] : cur.filter((s) => s !== scope)))
+                      }
+                    />
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCreateKey}
+                <Button
+                  size="sm"
+                  variant="primary"
+                  leadingIcon={<KeyRound className="w-3.5 h-3.5" />}
                   disabled={newKeyScopes.length === 0}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  onClick={handleCreateKey}
                 >
-                  <KeyRound className="w-3.5 h-3.5" /> 签发新 API Key
-                </button>
+                  签发新 API Key
+                </Button>
               </div>
 
               {revealedKey && (

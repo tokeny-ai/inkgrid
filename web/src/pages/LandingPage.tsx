@@ -13,16 +13,19 @@ import {
   FileSpreadsheet,
   Layers,
   Lock,
+  Moon,
   PackageCheck,
   Printer,
   ScanLine,
   ShieldCheck,
   Sparkles,
   Stamp,
+  Sun,
   TrendingUp,
   Truck,
   X,
 } from 'lucide-react';
+import { Button, IconButton } from '@tokeny/ui';
 import {
   TokenyAppSwitcher,
   TokenyLandingFooter,
@@ -35,6 +38,8 @@ interface LandingPageProps {
   rechargeUrl?: string;
   ssoError?: string | null;
   onDismissSsoError?: () => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
 }
 
 type HeroSceneId = 'delivery' | 'crosstab' | 'invoice' | 'waybill';
@@ -226,7 +231,7 @@ const TemplateVisualThumb: React.FC<{ kind: (typeof SHOWCASE_TEMPLATES)[number][
 }) => {
   if (kind === 'delivery' || kind === 'voucher') {
     return (
-      <div className="relative w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between overflow-hidden">
+      <div className="ig-paper-sheet relative w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
           <div>
             <div className="text-[10px] font-bold text-slate-800">
@@ -280,7 +285,7 @@ const TemplateVisualThumb: React.FC<{ kind: (typeof SHOWCASE_TEMPLATES)[number][
 
   if (kind === 'crosstab') {
     return (
-      <div className="w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between">
+      <div className="ig-paper-sheet w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-slate-800">2026 大区 × 季度营收达成总表</span>
           <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold">
@@ -363,7 +368,7 @@ const TemplateVisualThumb: React.FC<{ kind: (typeof SHOWCASE_TEMPLATES)[number][
 
   if (kind === 'waybill') {
     return (
-      <div className="w-full h-full rounded-lg bg-white border border-slate-300 p-3 shadow-2xs flex flex-col justify-between">
+      <div className="ig-paper-sheet w-full h-full rounded-lg bg-white border border-slate-300 p-3 shadow-2xs flex flex-col justify-between">
         <div className="flex items-center justify-between border-b-2 border-slate-900 pb-1">
           <span className="text-xs font-black tracking-tight text-slate-900">沪 - 浦东 - 03A</span>
           <span className="text-[8px] font-bold px-1.5 py-0.5 bg-slate-900 text-white rounded-xs">
@@ -394,7 +399,7 @@ const TemplateVisualThumb: React.FC<{ kind: (typeof SHOWCASE_TEMPLATES)[number][
   }
 
   return (
-    <div className="w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between">
+    <div className="ig-paper-sheet w-full h-full rounded-lg bg-white border border-slate-200/90 p-3 shadow-2xs flex flex-col justify-between">
       <div className="flex items-center justify-between border-b border-slate-200 pb-1">
         <span className="text-[10px] font-bold text-slate-800">临床检验中心 · 生化检验报告</span>
         <span className="text-[8px] font-mono text-slate-400">样本 #26121109</span>
@@ -434,7 +439,7 @@ const HeroInteractiveSheet: React.FC<{ sceneId: HeroSceneId }> = ({ sceneId }) =
       { region: '华北大区', city: '北京 / 天津', q1: '2,480,000', q2: '2,310,000', q3: '2,190,000', rate: '88.3%', up: false },
     ];
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="ig-paper-sheet rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <div className="text-sm font-bold text-slate-900">
@@ -505,7 +510,7 @@ const HeroInteractiveSheet: React.FC<{ sceneId: HeroSceneId }> = ({ sceneId }) =
 
   if (sceneId === 'invoice') {
     return (
-      <div className="rounded-xl border border-amber-300/90 bg-[#fffdf8] p-4 shadow-xs">
+      <div className="ig-paper-sheet rounded-xl border border-amber-300/90 bg-[#fffdf8] p-4 shadow-xs">
         <div className="flex items-center justify-between border-b border-amber-300/70 pb-2.5">
           <span className="text-[11px] font-mono text-amber-900">发票代码：031002600111</span>
           <div className="text-center">
@@ -544,7 +549,7 @@ const HeroInteractiveSheet: React.FC<{ sceneId: HeroSceneId }> = ({ sceneId }) =
 
   if (sceneId === 'waybill') {
     return (
-      <div className="rounded-xl border border-slate-300 bg-white p-4 shadow-xs">
+      <div className="ig-paper-sheet rounded-xl border border-slate-300 bg-white p-4 shadow-xs">
         <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2.5">
           <div>
             <div className="text-[10px] font-semibold text-slate-500">标准热敏电子面单 · 100×150mm</div>
@@ -597,7 +602,7 @@ const HeroInteractiveSheet: React.FC<{ sceneId: HeroSceneId }> = ({ sceneId }) =
 
   // Default: delivery note with stamp + padded blank row
   return (
-    <div className="relative rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div className="ig-paper-sheet relative rounded-xl border border-slate-200 bg-white p-4 shadow-xs overflow-hidden">
       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
         <div>
           <div className="text-sm font-bold text-slate-900">
@@ -680,6 +685,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   rechargeUrl,
   ssoError,
   onDismissSsoError,
+  theme = 'light',
+  onToggleTheme,
 }) => {
   const effectiveRecharge = rechargeUrl || DEFAULT_RECHARGE_URL;
   const [activeSceneId, setActiveSceneId] = useState<HeroSceneId>('delivery');
@@ -721,21 +728,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </nav>
 
           <div className="tk-lp-actions">
+            {onToggleTheme && (
+              <IconButton
+                size="sm"
+                variant="ghost"
+                label={theme === 'dark' ? '切换浅色主题' : '切换深色主题'}
+                onClick={onToggleTheme}
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </IconButton>
+            )}
             <a
               href={effectiveRecharge}
               target="_blank"
               rel="noopener noreferrer"
-              className="tk-lp-btn-ghost"
+              className="tk-lp-btn-ghost hidden sm:inline-flex"
             >
               了解积分权益
             </a>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="primary"
               onClick={() => onNavigate('/workspace')}
-              className="tk-lp-btn-primary"
             >
               进入工作台
-            </button>
+            </Button>
           </div>
         </div>
       </header>

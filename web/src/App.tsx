@@ -35,6 +35,7 @@ import {
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DropdownMenu,
   EditorStatusBar,
@@ -323,6 +324,7 @@ function InkGridAppInner({
   const [createTeamOpen, setCreateTeamOpen] = useState(false);
   const [teamManageOpen, setTeamManageOpen] = useState(false);
   const [excelBatchOpen, setExcelBatchOpen] = useState(false);
+  const [pendingDeleteTpl, setPendingDeleteTpl] = useState<{ id: string; name: string } | null>(null);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [versions, setVersions] = useState<{ id: string; version: number; createdAt: string }[]>([]);
   const [workspaces, setWorkspaces] = useState<SaaSWorkspace[]>([]);
@@ -772,7 +774,13 @@ function InkGridAppInner({
   const handleDelete = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     const name = templates.find((t) => t.id === id)?.name || id;
-    if (!window.confirm(`确定删除模板「${name}」吗？此操作不可撤销。`)) return;
+    setPendingDeleteTpl({ id, name });
+  };
+
+  const confirmDeleteTemplate = async () => {
+    if (!pendingDeleteTpl) return;
+    const { id } = pendingDeleteTpl;
+    setPendingDeleteTpl(null);
     try {
       await api.deleteTemplate(id);
     } catch (err) {
@@ -987,6 +995,8 @@ function InkGridAppInner({
         rechargeUrl={effectiveRechargeUrl}
         ssoError={ssoError}
         onDismissSsoError={() => setSsoError(null)}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
       />
     );
   }
@@ -994,8 +1004,8 @@ function InkGridAppInner({
   if (!authReady || (authConfig?.ssoEnabled && !authUser)) {
     const providerLabel = authConfig?.providerName || 'Tokeny';
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-[#f8fafc] text-slate-500 text-sm gap-2">
-        <Loader2 size={16} className="animate-spin text-indigo-600" />
+      <div className="h-screen w-screen flex items-center justify-center bg-canvas text-fg-secondary text-sm gap-2">
+        <Loader2 size={16} className="animate-spin text-brand" />
         <span>
           {!authReady
             ? '正在连接墨格工作台...'
@@ -1087,6 +1097,16 @@ function InkGridAppInner({
         onClose={() => setExcelBatchOpen(false)}
         templateId={activeId}
         templateName={tpl?.name || ''}
+      />
+
+      <ConfirmDialog
+        open={!!pendingDeleteTpl}
+        onClose={() => setPendingDeleteTpl(null)}
+        title="确认删除报表模板"
+        message={pendingDeleteTpl ? `确定删除模板「${pendingDeleteTpl.name}」吗？此操作不可撤销。` : ''}
+        confirmLabel="确认删除"
+        danger
+        onConfirm={() => void confirmDeleteTemplate()}
       />
     </>
   );

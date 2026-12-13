@@ -18,7 +18,7 @@ import {
   Split,
   Trash2,
 } from 'lucide-react';
-import { Button, useWindowSizeClass } from '@tokeny/ui';
+import { Button, Select, Switch, useWindowSizeClass } from '@tokeny/ui';
 import {
   BandType,
   BorderSet,
@@ -1167,11 +1167,13 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
           {rightTab === 'cell' ? (
             <>
               <div>
-                <label className="block text-slate-500 mb-1 font-medium">单元格类型</label>
-                <select
+                <label className="block text-fg-muted mb-1 font-medium">单元格类型</label>
+                <Select
+                  size="sm"
                   value={activeCell?.kind || 'text'}
-                  onChange={(e) => {
-                    const kind = e.target.value as GridCellDef['kind'];
+                  onValueChange={(val) => {
+                    if (!val) return;
+                    const kind = val as GridCellDef['kind'];
                     const patch: Partial<GridCellDef> = { kind };
                     if (kind === 'diagonal' && !activeCell?.diagonal) patch.diagonal = { titles: ['行维度', '列维度'] };
                     if (kind === 'formula' && !activeCell?.formula) patch.formula = '=SUM(C3)';
@@ -1188,16 +1190,16 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                     }
                     upsertCell(activeRow, activeCol, patch);
                   }}
-                  className="w-full rounded-md border border-slate-200 px-2 py-1.5 bg-white"
-                >
-                  <option value="text">普通文本</option>
-                  <option value="field">数据字段</option>
-                  <option value="formula">计算公式</option>
-                  <option value="diagonal">斜线表头</option>
-                  <option value="barcode">条形码</option>
-                  <option value="qrcode">二维码</option>
-                  <option value="chart">统计图表</option>
-                </select>
+                  options={[
+                    { value: 'text', label: '普通文本' },
+                    { value: 'field', label: '数据字段' },
+                    { value: 'formula', label: '计算公式' },
+                    { value: 'diagonal', label: '斜线表头' },
+                    { value: 'barcode', label: '条形码' },
+                    { value: 'qrcode', label: '二维码' },
+                    { value: 'chart', label: '统计图表' },
+                  ]}
+                />
               </div>
 
               {(!activeCell || activeCell.kind === 'text') && (
@@ -1235,22 +1237,32 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">取数模式</label>
-                      <select value={activeCell.binding?.mode || 'list'} onChange={(e) => upsertCell(activeRow, activeCol, { binding: { ...(activeCell.binding!), mode: e.target.value as 'list' | 'group' | 'summary' } })} className="w-full rounded border border-slate-200 px-1.5 py-1 bg-white">
-                        <option value="list">列表展开</option>
-                        <option value="group">分组去重</option>
-                        <option value="summary">交叉汇总</option>
-                      </select>
+                      <label className="block text-[11px] text-fg-muted mb-1">取数模式</label>
+                      <Select
+                        size="sm"
+                        value={activeCell.binding?.mode || 'list'}
+                        onValueChange={(v) => v && upsertCell(activeRow, activeCol, { binding: { ...(activeCell.binding!), mode: v as 'list' | 'group' | 'summary' } })}
+                        options={[
+                          { value: 'list', label: '列表展开' },
+                          { value: 'group', label: '分组去重' },
+                          { value: 'summary', label: '交叉汇总' },
+                        ]}
+                      />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-500 mb-1">汇总方式</label>
-                      <select value={activeCell.binding?.summaryOp || 'sum'} onChange={(e) => upsertCell(activeRow, activeCol, { binding: { ...(activeCell.binding!), summaryOp: e.target.value as 'sum' } })} className="w-full rounded border border-slate-200 px-1.5 py-1 bg-white">
-                        <option value="sum">求和 (SUM)</option>
-                        <option value="avg">均值 (AVG)</option>
-                        <option value="count">计数 (COUNT)</option>
-                        <option value="min">最小 (MIN)</option>
-                        <option value="max">最大 (MAX)</option>
-                      </select>
+                      <label className="block text-[11px] text-fg-muted mb-1">汇总方式</label>
+                      <Select
+                        size="sm"
+                        value={activeCell.binding?.summaryOp || 'sum'}
+                        onValueChange={(v) => v && upsertCell(activeRow, activeCol, { binding: { ...(activeCell.binding!), summaryOp: v as 'sum' } })}
+                        options={[
+                          { value: 'sum', label: '求和 (SUM)' },
+                          { value: 'avg', label: '均值 (AVG)' },
+                          { value: 'count', label: '计数 (COUNT)' },
+                          { value: 'min', label: '最小 (MIN)' },
+                          { value: 'max', label: '最大 (MAX)' },
+                        ]}
+                      />
                     </div>
                   </div>
                   <FilterSortEditor
@@ -1288,18 +1300,30 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                         </datalist>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[11px] text-slate-500 mb-1">图表类型</label>
-                            <select value={ch.type || 'bar'} onChange={(e) => setChart({ type: e.target.value })} className="w-full rounded border border-slate-200 px-1.5 py-1 bg-white">
-                              <option value="bar">柱状图</option>
-                              <option value="line">折线图</option>
-                            </select>
+                            <label className="block text-[11px] text-fg-muted mb-1">图表类型</label>
+                            <Select
+                              size="sm"
+                              value={ch.type || 'bar'}
+                              onValueChange={(v) => v && setChart({ type: v })}
+                              options={[
+                                { value: 'bar', label: '柱状图' },
+                                { value: 'line', label: '折线图' },
+                              ]}
+                            />
                           </div>
                           <div>
-                            <label className="block text-[11px] text-slate-500 mb-1">数据集</label>
-                            <select value={ch.dataset} onChange={(e) => setChart({ dataset: e.target.value })} className="w-full rounded border border-slate-200 px-1.5 py-1 bg-white">
-                              {!datasetFields.some((d) => d.name === ch.dataset) && <option value={ch.dataset}>{ch.dataset || '（未选择）'}</option>}
-                              {datasetFields.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
-                            </select>
+                            <label className="block text-[11px] text-fg-muted mb-1">数据集</label>
+                            <Select
+                              size="sm"
+                              value={ch.dataset || '__empty__'}
+                              onValueChange={(v) => setChart({ dataset: !v || v === '__empty__' ? '' : v })}
+                              options={[
+                                ...(!datasetFields.some((d) => d.name === ch.dataset)
+                                  ? [{ value: ch.dataset || '__empty__', label: ch.dataset || '（未选择）' }]
+                                  : []),
+                                ...datasetFields.map((d) => ({ value: d.name, label: d.name })),
+                              ]}
+                            />
                           </div>
                           <div>
                             <label className="block text-[11px] text-slate-500 mb-1">分类字段 (X)</label>
@@ -1362,12 +1386,17 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                     <input type="number" step="0.5" value={activeStyle.fontSize || 9.5} onChange={(e) => updateSelectionStyle((cur) => ({ ...cur, fontSize: Number(e.target.value) }))} className="w-full rounded border border-slate-200 px-1.5 py-1 text-center font-mono" />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">对齐</label>
-                    <select value={activeStyle.align || 'left'} onChange={(e) => updateSelectionStyle((cur) => ({ ...cur, align: e.target.value as 'left' | 'center' | 'right' }))} className="w-full rounded border border-slate-200 px-1 py-1 bg-white">
-                      <option value="left">居左</option>
-                      <option value="center">居中</option>
-                      <option value="right">居右</option>
-                    </select>
+                    <label className="block text-[11px] text-fg-muted mb-1">对齐</label>
+                    <Select
+                      size="sm"
+                      value={activeStyle.align || 'left'}
+                      onValueChange={(v) => v && updateSelectionStyle((cur) => ({ ...cur, align: v as 'left' | 'center' | 'right' }))}
+                      options={[
+                        { value: 'left', label: '居左' },
+                        { value: 'center', label: '居中' },
+                        { value: 'right', label: '居右' },
+                      ]}
+                    />
                   </div>
                   <div className="flex items-end">
                     <button onClick={() => updateSelectionStyle((cur) => ({ ...cur, bold: !activeStyle.bold }))} className={`w-full py-1 rounded border font-bold ${activeStyle.bold ? 'bg-slate-900 text-white border-slate-900' : 'border-slate-200'}`}>
@@ -1386,14 +1415,19 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">数字/会计格式</label>
-                  <select value={activeStyle.format || ''} onChange={(e) => updateSelectionStyle((cur) => ({ ...cur, format: e.target.value }))} className="w-full rounded border border-slate-200 px-2 py-1 bg-white font-mono">
-                    <option value="">默认原样</option>
-                    <option value="#,##0.00">千分位 (#,##0.00)</option>
-                    <option value="¥#,##0.00">人民币 (¥#,##0.00)</option>
-                    <option value="0.0%">百分比 (0.0%)</option>
-                    <option value="YYYY-MM-DD">日期 (YYYY-MM-DD)</option>
-                  </select>
+                  <label className="block text-[11px] text-fg-muted mb-1">数字/会计格式</label>
+                  <Select
+                    size="sm"
+                    value={activeStyle.format || '__raw__'}
+                    onValueChange={(v) => updateSelectionStyle((cur) => ({ ...cur, format: !v || v === '__raw__' ? '' : v }))}
+                    options={[
+                      { value: '__raw__', label: '默认原样' },
+                      { value: '#,##0.00', label: '千分位 (#,##0.00)' },
+                      { value: '¥#,##0.00', label: '人民币 (¥#,##0.00)' },
+                      { value: '0.0%', label: '百分比 (0.0%)' },
+                      { value: 'YYYY-MM-DD', label: '日期 (YYYY-MM-DD)' },
+                    ]}
+                  />
                 </div>
               </div>
 
@@ -1493,18 +1527,16 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                       title="边线粗细 (mm)"
                       className="w-full rounded border border-slate-200 px-1.5 py-1 text-center font-mono"
                     />
-                    <select
+                    <Select
+                      size="sm"
                       value={borderDraft.style}
-                      onChange={(e) =>
-                        updateBorderAppearance({ style: e.target.value as 'solid' | 'dashed' | 'double' }, true)
-                      }
-                      title="线型"
-                      className="w-full rounded border border-slate-200 px-1 py-1 bg-white"
-                    >
-                      <option value="solid">实线</option>
-                      <option value="dashed">虚线</option>
-                      <option value="double">双线</option>
-                    </select>
+                      onValueChange={(v) => v && updateBorderAppearance({ style: v as 'solid' | 'dashed' | 'double' }, true)}
+                      options={[
+                        { value: 'solid', label: '实线' },
+                        { value: 'dashed', label: '虚线' },
+                        { value: 'double', label: '双线' },
+                      ]}
+                    />
                     <input
                       type="color"
                       value={borderDraft.color}
@@ -1533,11 +1565,13 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
           ) : (
             <div className="space-y-4">
               <div>
-                <label className="block text-slate-500 mb-1 font-medium">纸张预设</label>
-                <select
+                <label className="block text-fg-muted mb-1 font-medium">纸张预设</label>
+                <Select
+                  size="sm"
                   value={template.pageSetup.paper}
-                  onChange={(e) => {
-                    const p = e.target.value as PaperPreset;
+                  onValueChange={(val) => {
+                    if (!val) return;
+                    const p = val as PaperPreset;
                     const wasFitted = !hasRightExpand && Math.abs(totalColWidthMm - usableWidthMm) <= 1;
                     mutateGrid((d) => {
                       d.pageSetup = withPaperPreset(d.pageSetup, p);
@@ -1546,32 +1580,30 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                       }
                     });
                   }}
-                  className="w-full rounded-md border border-slate-200 px-2 py-1.5 bg-white"
-                >
-                  {Object.entries(PAPER_PRESETS).map(([k, v]) => (
-                    <option key={k} value={k}>{v.label}</option>
-                  ))}
-                </select>
+                  options={Object.entries(PAPER_PRESETS).map(([k, v]) => ({ value: k, label: v.label }))}
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] text-slate-500 mb-1">纸张方向</label>
-                  <select
+                  <label className="block text-[11px] text-fg-muted mb-1">纸张方向</label>
+                  <Select
+                    size="sm"
                     value={template.pageSetup.orientation || 'portrait'}
-                    onChange={(e) => {
+                    onValueChange={(val) => {
+                      if (!val) return;
                       const wasFitted = !hasRightExpand && Math.abs(totalColWidthMm - usableWidthMm) <= 1;
                       mutateGrid((d) => {
-                        d.pageSetup = withOrientation(d.pageSetup, e.target.value as 'portrait' | 'landscape');
+                        d.pageSetup = withOrientation(d.pageSetup, val as 'portrait' | 'landscape');
                         if (wasFitted) {
                           d.grid!.columns = fitColumnsToWidth(d.grid!.columns, usablePageWidthMm(d.pageSetup));
                         }
                       });
                     }}
-                    className="w-full rounded border border-slate-200 px-2 py-1 bg-white"
-                  >
-                    <option value="portrait">纵向</option>
-                    <option value="landscape">横向</option>
-                  </select>
+                    options={[
+                      { value: 'portrait', label: '纵向' },
+                      { value: 'landscape', label: '横向' },
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] text-slate-500 mb-1">固定每页明细行数</label>
@@ -1625,10 +1657,14 @@ export const GridDesigner: React.FC<Props> = ({ template, onChange, zoom, onSele
                   </button>
                 </div>
               )}
-              <label className="flex items-center gap-2 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-100 cursor-pointer">
-                <input type="checkbox" checked={!!grid.pagination?.padBlankRows} onChange={(e) => mutateGrid((d) => { d.grid!.pagination = { ...(d.grid!.pagination || {}), padBlankRows: e.target.checked }; })} className="rounded text-indigo-600" />
-                <span className="text-indigo-900 font-medium">末页不足固定行数时自动补带边框空行</span>
-              </label>
+              <div className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-brand-soft border border-brand-border">
+                <span className="text-fg font-medium">末页不足固定行数时自动补带边框空行</span>
+                <Switch
+                  size="sm"
+                  checked={!!grid.pagination?.padBlankRows}
+                  onChange={(v) => mutateGrid((d) => { d.grid!.pagination = { ...(d.grid!.pagination || {}), padBlankRows: v }; })}
+                />
+              </div>
               <WatermarkSettings
                 watermark={template.pageSetup.watermark}
                 onChange={(wm) =>
@@ -1761,14 +1797,17 @@ function FilterSortEditor({
                 placeholder="字段名"
                 className="flex-1 min-w-0 rounded border border-slate-200 px-2 py-1 bg-white font-mono"
               />
-              <select
-                value={k.dir || 'asc'}
-                onChange={(e) => setKeys(keys.map((x, j) => (j === i ? { ...x, dir: e.target.value as 'asc' | 'desc' } : x)))}
-                className="rounded border border-slate-200 px-1 py-1 bg-white"
-              >
-                <option value="asc">升序</option>
-                <option value="desc">降序</option>
-              </select>
+              <div className="w-[74px] shrink-0">
+                <Select
+                  size="sm"
+                  value={k.dir || 'asc'}
+                  onValueChange={(v) => v && setKeys(keys.map((x, j) => (j === i ? { ...x, dir: v as 'asc' | 'desc' } : x)))}
+                  options={[
+                    { value: 'asc', label: '升序' },
+                    { value: 'desc', label: '降序' },
+                  ]}
+                />
+              </div>
               <button onClick={() => setKeys(keys.filter((_, j) => j !== i))} title="移除排序字段" className="p-1 text-slate-400 hover:text-rose-600">
                 <Trash2 className="w-3 h-3" />
               </button>

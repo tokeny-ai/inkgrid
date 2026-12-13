@@ -641,7 +641,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
       />
 
       {depleted && (
-        <div className="mx-3 mt-2.5 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900">
+        <div className="mx-3 mt-2.5 flex shrink-0 items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/15 p-2.5 text-[11px] text-amber-900 dark:text-amber-200">
           <span className="inline-flex items-center gap-1.5 font-medium leading-snug">
             <Coins className="h-3.5 w-3.5 shrink-0 text-amber-500" />
             Tokeny 积分不足，充值后继续使用 AI 助手
@@ -913,7 +913,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
                 type="submit"
                 disabled={!prompt.trim() && attachments.length === 0}
                 title="发送 (Enter)"
-                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tk-brand)] text-white transition-all hover:bg-[var(--tk-brand-hover)] disabled:bg-slate-200 disabled:text-slate-400 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tk-brand)] text-white transition-all hover:bg-[var(--tk-brand-hover)] disabled:bg-muted disabled:text-fg-muted cursor-pointer disabled:cursor-not-allowed"
               >
                 <ArrowUp className="h-3.5 w-3.5 stroke-[2.5]" />
               </button>

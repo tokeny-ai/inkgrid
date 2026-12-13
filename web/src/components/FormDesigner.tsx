@@ -27,7 +27,7 @@ import {
 import { api } from '../api';
 import { CSS_PX_PER_MM, FormElement, PAPER_PRESETS, PaperPreset, Template, ptToPx } from '../types';
 import { withPaperPreset } from '../lib/pageSetup';
-import { Button, ProSlider, Switch, useWindowSizeClass } from '@tokeny/ui';
+import { Button, ProSlider, Select, Switch, useWindowSizeClass } from '@tokeny/ui';
 import { WatermarkSettings } from './WatermarkSettings';
 
 const PX_PER_MM = CSS_PX_PER_MM;
@@ -658,7 +658,7 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
           <div className="inline-block relative" style={{ paddingLeft: 24, paddingTop: 24 }}>
             {/* Top mm Ruler */}
             <div
-              className="absolute top-0 left-6 h-6 bg-white/95 border-b border-slate-300 overflow-hidden text-[9px] font-mono text-slate-500 select-none"
+              className="absolute top-0 left-6 h-6 bg-surface/95 border-b border-line overflow-hidden text-[9px] font-mono text-fg-muted select-none"
               style={{ width: pageW * scale }}
             >
               {xTicks.map((mm) => (
@@ -670,7 +670,7 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
 
             {/* Left mm Ruler */}
             <div
-              className="absolute top-6 left-0 w-6 bg-white/95 border-r border-slate-300 overflow-hidden text-[9px] font-mono text-slate-500 select-none"
+              className="absolute top-6 left-0 w-6 bg-surface/95 border-r border-line overflow-hidden text-[9px] font-mono text-fg-muted select-none"
               style={{ height: pageH * scale }}
             >
               {yTicks.map((mm) => (
@@ -1015,15 +1015,16 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                     </div>
                     <div>
                       <label className="block text-[11px] text-slate-500 mb-1">对齐</label>
-                      <select
+                      <Select
+                        size="sm"
                         value={selected.style?.align || 'left'}
-                        onChange={(e) => updateEl(selected.id, { style: { ...(selected.style || {}), align: e.target.value as 'left' | 'center' | 'right' } })}
-                        className="w-full rounded border border-slate-200 px-1 py-1 bg-white"
-                      >
-                        <option value="left">左</option>
-                        <option value="center">中</option>
-                        <option value="right">右</option>
-                      </select>
+                        onValueChange={(v) => v && updateEl(selected.id, { style: { ...(selected.style || {}), align: v as 'left' | 'center' | 'right' } })}
+                        options={[
+                          { value: 'left', label: '左' },
+                          { value: 'center', label: '中' },
+                          { value: 'right', label: '右' },
+                        ]}
+                      />
                     </div>
                     <div className="flex items-end">
                       <button
@@ -1054,14 +1055,14 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                       />
                     </div>
                   </div>
-                  <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!!selected.style?.shrinkToFit}
-                      onChange={(e) => updateEl(selected.id, { style: { ...(selected.style || {}), shrinkToFit: e.target.checked } })}
-                    />
+                  <div className="flex items-center justify-between gap-2 text-fg-secondary">
                     <span>文字超宽时自动缩小字号</span>
-                  </label>
+                    <Switch
+                      size="sm"
+                      checked={!!selected.style?.shrinkToFit}
+                      onChange={(v) => updateEl(selected.id, { style: { ...(selected.style || {}), shrinkToFit: v } })}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -1102,17 +1103,16 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                         }
                         className="w-full rounded border border-slate-200 px-1.5 py-1 text-center font-mono"
                       />
-                      <select
+                      <Select
+                        size="sm"
                         value={selected.lineStyle || 'solid'}
-                        onChange={(e) =>
-                          updateEl(selected.id, { lineStyle: e.target.value as 'solid' | 'dashed' | 'double' })
-                        }
-                        className="w-full rounded border border-slate-200 px-1 py-1 bg-white"
-                      >
-                        <option value="solid">实线</option>
-                        <option value="dashed">虚线</option>
-                        <option value="double">双线</option>
-                      </select>
+                        onValueChange={(v) => v && updateEl(selected.id, { lineStyle: v as 'solid' | 'dashed' | 'double' })}
+                        options={[
+                          { value: 'solid', label: '实线' },
+                          { value: 'dashed', label: '虚线' },
+                          { value: 'double', label: '双线' },
+                        ]}
+                      />
                       <input
                         type="color"
                         value={selected.strokeColor || '#0f172a'}
@@ -1160,27 +1160,28 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
               )}
 
               {selected.kind === 'barcode' && (
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                <div className="space-y-2.5 pt-2 border-t border-line">
                   <div>
-                    <label className="block text-[11px] text-slate-500 mb-1">条码制式</label>
-                    <select
+                    <label className="block text-[11px] text-fg-muted mb-1">条码制式</label>
+                    <Select
+                      size="sm"
                       value={selected.barcodeFormat || 'code128'}
-                      onChange={(e) => updateEl(selected.id, { barcodeFormat: e.target.value })}
-                      className="w-full rounded border border-slate-200 px-1.5 py-1 bg-white"
-                    >
-                      <option value="code128">Code128</option>
-                      <option value="ean13">EAN-13</option>
-                      <option value="code39">Code39</option>
-                    </select>
-                  </div>
-                  <label className="flex items-center gap-1.5 pt-4 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!!selected.showText}
-                      onChange={(e) => updateEl(selected.id, { showText: e.target.checked })}
+                      onValueChange={(v) => v && updateEl(selected.id, { barcodeFormat: v })}
+                      options={[
+                        { value: 'code128', label: 'Code128' },
+                        { value: 'ean13', label: 'EAN-13' },
+                        { value: 'code39', label: 'Code39' },
+                      ]}
                     />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-fg-secondary">
                     <span>显示底部码值</span>
-                  </label>
+                    <Switch
+                      size="sm"
+                      checked={!!selected.showText}
+                      onChange={(v) => updateEl(selected.id, { showText: v })}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -1208,21 +1209,19 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
           ) : (
             <div className="space-y-3">
               <div>
-                <label className="block text-slate-500 mb-1 font-medium">单据纸张规格</label>
-                <select
+                <label className="block text-fg-muted mb-1 font-medium">单据纸张规格</label>
+                <Select
+                  size="sm"
                   value={template.pageSetup.paper}
-                  onChange={(e) => {
-                    const p = e.target.value as PaperPreset;
+                  onValueChange={(val) => {
+                    if (!val) return;
+                    const p = val as PaperPreset;
                     mutateForm((d) => {
                       d.pageSetup = withPaperPreset(d.pageSetup, p);
                     });
                   }}
-                  className="w-full rounded border border-slate-200 px-2 py-1.5 bg-white"
-                >
-                  {Object.entries(PAPER_PRESETS).map(([k, v]) => (
-                    <option key={k} value={k}>{v.label}</option>
-                  ))}
-                </select>
+                  options={Object.entries(PAPER_PRESETS).map(([k, v]) => ({ value: k, label: v.label }))}
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -1234,11 +1233,11 @@ export const FormDesigner: React.FC<Props> = ({ template, onChange, onSnapshot, 
                   <input type="number" value={template.pageSetup.heightMm} onChange={(e) => mutateForm((d) => { d.pageSetup.paper = 'CUSTOM'; d.pageSetup.heightMm = Number(e.target.value); })} className="w-full rounded border border-slate-200 px-2 py-1 font-mono" />
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 space-y-2">
-                <div className="font-semibold text-amber-900">模板默认进纸偏移 (mm)</div>
+              <div className="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-700/50 space-y-2">
+                <div className="font-semibold text-amber-900 dark:text-amber-200">模板默认进纸偏移 (mm)</div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] text-amber-800 mb-0.5">X 偏移</label>
+                    <label className="block text-[11px] text-amber-800 dark:text-amber-300 mb-0.5">X 偏移</label>
                     <input type="number" step="0.1" value={template.pageSetup.printOffset?.x || 0} onChange={(e) => mutateForm((d) => { d.pageSetup.printOffset = { x: Number(e.target.value), y: d.pageSetup.printOffset?.y || 0 }; })} className="w-full rounded border border-amber-300 bg-white px-2 py-1 font-mono" />
                   </div>
                   <div>
