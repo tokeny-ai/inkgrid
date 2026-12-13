@@ -192,3 +192,69 @@
 [data-theme="dark"] .tk-v-sep {
   background: var(--tk-border);
 }
+
+/* Dark mode overrides for Copilot chips/composer and legacy dialog internals */
+.dark .tk-ai-chip,
+[data-theme="dark"] .tk-ai-chip {
+  background: var(--tk-bg-elevated);
+  border-color: var(--tk-border);
+  color: var(--tk-text-secondary);
+}
+.dark .tk-ai-chip:hover:not(:disabled),
+[data-theme="dark"] .tk-ai-chip:hover:not(:disabled) {
+  background: var(--tk-bg-muted);
+  border-color: var(--tk-brand-border);
+  color: var(--tk-text);
+}
+
+.dark .tk-ai-input-wrap,
+[data-theme="dark"] .tk-ai-input-wrap {
+  background: var(--tk-bg-surface);
+  border-top-color: var(--tk-border);
+}
+
+.dark .tk-ai-inputbox,
+[data-theme="dark"] .tk-ai-inputbox {
+  background: var(--tk-bg-elevated);
+  border-color: var(--tk-border-strong);
+}
+
+.dark .tk-ai-textarea,
+[data-theme="dark"] .tk-ai-textarea {
+  color: var(--tk-text);
+  background: transparent;
+}
+
+.dark [role="dialog"] .bg-white,
+[data-theme="dark"] [role="dialog"] .bg-white {
+  background-color: var(--tk-bg-surface);
+}
+.dark [role="dialog"] .bg-slate-50,
+.dark [role="dialog"] .bg-slate-50\/70,
+.dark [role="dialog"] .bg-slate-50\/60,
+.dark [role="dialog"] .bg-slate-50\/50,
+[data-theme="dark"] [role="dialog"] .bg-slate-50 {
+  background-color: var(--tk-bg-canvas);
+}
+.dark [role="dialog"] .bg-slate-100,
+[data-theme="dark"] [role="dialog"] .bg-slate-100 {
+  background-color: var(--tk-bg-muted);
+}
+.dark [role="dialog"] .text-slate-900,
+.dark [role="dialog"] .text-slate-800,
+[data-theme="dark"] [role="dialog"] .text-slate-900,
+[data-theme="dark"] [role="dialog"] .text-slate-800 {
+  color: var(--tk-text);
+}
+.dark [role="dialog"] .text-slate-700,
+.dark [role="dialog"] .text-slate-600,
+[data-theme="dark"] [role="dialog"] .text-slate-700,
+[data-theme="dark"] [role="dialog"] .text-slate-600 {
+  color: var(--tk-text-secondary);
+}
+.dark [role="dialog"] .border-slate-200,
+.dark [role="dialog"] .border-slate-300,
+.dark [role="dialog"] .border-slate-100,
+[data-theme="dark"] [role="dialog"] .border-slate-200 {
+  border-color: var(--tk-border);
+}

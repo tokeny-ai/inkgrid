@@ -686,7 +686,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
         {session.turns.length === 0 && (
           <div className="space-y-3">
             <div className="space-y-1">
-              <div className="text-[13px] font-semibold text-slate-900">墨格 AI 报表助手</div>
+              <div className="text-[13px] font-semibold text-fg">墨格 AI 报表助手</div>
               <p className="text-[11.5px] leading-relaxed text-slate-500">
                 {template
                   ? `直接描述需求，我会读取「${template.name}」并在编辑器里逐步修改；也可以上传纸质单据的照片，按图还原成模板。`
@@ -758,7 +758,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
           className={`tk-ai-inputbox ${dragActive ? '!border-[var(--tk-brand)] !bg-indigo-50/60' : ''}`}
         >
           {activeSelection && (
-            <div className="mb-2 space-y-1.5 border-b border-slate-200/70 pb-2">
+            <div className="mb-2 space-y-1.5 border-b border-line pb-2">
               <div className="flex items-center justify-between gap-2 text-[11px]">
                 <span className="inline-flex min-w-0 items-center gap-1 font-semibold text-indigo-600">
                   <MousePointerClick className="h-3 w-3 shrink-0" />
@@ -780,7 +780,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
                     type="button"
                     disabled={busy}
                     onClick={() => void send(action, [])}
-                    className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10.5px] font-medium text-slate-600 hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-45 cursor-pointer"
+                    className="shrink-0 rounded-lg border border-line bg-surface px-2 py-0.5 text-[10.5px] font-medium text-fg-secondary hover:border-brand-border hover:text-brand disabled:opacity-45 cursor-pointer"
                   >
                     {action.replace(/^把选中(单元格|区域|元素)?/, '')}
                   </button>
@@ -790,11 +790,11 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
           )}
 
           {followUps.length > 0 && (
-            <div className="mb-2 space-y-1 border-b border-slate-200/70 pb-2">
+            <div className="mb-2 space-y-1 border-b border-line pb-2">
               {followUps.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] text-slate-600"
+                  className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-fg-secondary"
                 >
                   <span className="shrink-0 font-semibold text-indigo-600">排队中</span>
                   <span className="min-w-0 flex-1 truncate" title={item.prompt}>
@@ -880,7 +880,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
                   type="button"
                   disabled={modelRejectsImages || attachments.length >= MAX_MESSAGE_IMAGES}
                   onClick={() => imageInputRef.current?.click()}
-                  className="inline-flex h-7 items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-slate-500 transition-colors hover:bg-slate-200/60 hover:text-slate-800 disabled:opacity-45 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex h-7 items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-fg-muted transition-colors hover:bg-muted hover:text-fg disabled:opacity-45 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed"
                 >
                   <ImagePlus className="h-3.5 w-3.5" />
                   <span>识图</span>

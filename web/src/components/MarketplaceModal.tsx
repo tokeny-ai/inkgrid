@@ -200,9 +200,9 @@ export const MarketplaceModal: React.FC<Props> = ({ open, onClose, onInstalled }
               {items.map((it) => (
                 <div
                   key={it.id}
-                  className="group bg-white rounded-xl border border-slate-200 hover:border-indigo-400 hover:shadow-lg transition-all flex flex-col overflow-hidden"
+                  className="group bg-surface rounded-xl border border-line hover:border-brand hover:shadow-lg transition-all flex flex-col overflow-hidden"
                 >
-                  <div className="relative h-44 bg-slate-100/90 border-b border-slate-100 p-3 flex items-center justify-center overflow-hidden">
+                  <div className="relative h-44 bg-muted/70 border-b border-line p-3 flex items-center justify-center overflow-hidden">
                     <img
                       src={`/api/v1/marketplace/${it.id}/preview.svg`}
                       alt={it.name}
@@ -232,24 +232,24 @@ export const MarketplaceModal: React.FC<Props> = ({ open, onClose, onInstalled }
                       <span className="font-medium text-indigo-600">{it.category}</span>
                       <span className="font-mono">{it.sizeLabel}</span>
                     </div>
-                    <h3 className="text-xs font-bold text-slate-900 line-clamp-1">{it.name}</h3>
-                    <p className="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed flex-1">
+                    <h3 className="text-xs font-bold text-fg line-clamp-1">{it.name}</h3>
+                    <p className="text-[11px] text-fg-muted line-clamp-2 mt-1 leading-relaxed flex-1">
                       {it.description}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {it.tags.slice(0, 3).map((tg) => (
-                        <span key={tg} className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                        <span key={tg} className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-fg-secondary">
                           {tg}
                         </span>
                       ))}
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5">
+                    <div className="mt-3 pt-2.5 border-t border-line flex items-center gap-1.5">
                       <a
                         href={`/api/v1/marketplace/${it.id}/preview.pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex-1 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium flex items-center justify-center gap-1"
+                        className="flex-1 py-1.5 rounded-lg border border-line hover:bg-muted text-fg-secondary text-[11px] font-medium flex items-center justify-center gap-1"
                       >
                         <ExternalLink className="w-3 h-3" /> 预览 PDF
                       </a>
