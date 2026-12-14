@@ -16,6 +16,7 @@ import (
 	"github.com/tokeny-ai/inkgrid/internal/datasource"
 	"github.com/tokeny-ai/inkgrid/internal/font"
 	"github.com/tokeny-ai/inkgrid/internal/marketplace"
+	"github.com/tokeny-ai/inkgrid/internal/oauth21"
 	"github.com/tokeny-ai/inkgrid/internal/seed"
 	"github.com/tokeny-ai/inkgrid/internal/store"
 	"github.com/tokeny-ai/inkgrid/pkg/engine"
@@ -36,6 +37,7 @@ type Server struct {
 	startedAt   time.Time
 	limiter     *rpmLimiter
 	previews    *svgPreviewCache
+	oauth       *oauth21.Server
 	mux         *http.ServeMux
 }
 
@@ -51,6 +53,7 @@ func New(st *store.Store, webFS fs.FS) *Server {
 		previews:    newSVGPreviewCache(svgPreviewCacheSize),
 		mux:         http.NewServeMux(),
 	}
+	s.oauth = s.initOAuth21()
 	s.routes()
 	return s
 }
@@ -63,6 +66,7 @@ func (s *Server) Handler() http.Handler {
 }
 
 func (s *Server) routes() {
+	s.registerOAuth21AndMCPRoutes()
 	s.mux.HandleFunc("GET /api/v1/health", s.handleHealth)
 	s.mux.HandleFunc("GET /api/v1/fonts/{name}", s.handleFont)
 
@@ -1017,9 +1021,9 @@ func (s *Server) handleIssueEmbedToken(w http.ResponseWriter, r *http.Request) {
 func withCORS(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-InkGrid-Token, X-API-Key, X-Workspace-ID")
-		w.Header().Set("Access-Control-Expose-Headers", "X-InkGrid-Pages, X-InkGrid-Rows, X-InkGrid-Workspace, X-InkGrid-Plan, X-RateLimit-Limit, X-RateLimit-Remaining")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-InkGrid-Token, X-API-Key, X-Workspace-ID, MCP-Protocol-Version, Mcp-Session-Id, Last-Event-ID, X-Request-Id")
+		w.Header().Set("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id, X-InkGrid-Pages, X-InkGrid-Rows, X-InkGrid-Workspace, X-InkGrid-Plan, X-RateLimit-Limit, X-RateLimit-Remaining")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return

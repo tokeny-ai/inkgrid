@@ -168,8 +168,25 @@ func (s *Server) withSaaS(next http.Handler) http.Handler {
 			embedRaw = bearer
 		}
 
-		// 1. Authenticate via API Key
-		if apiKeyRaw != "" {
+		// 0. Authenticate via OAuth 2.1 Bearer access token (ig_oa_...)
+		if strings.HasPrefix(bearer, "ig_oa_") {
+			user, ws, scopesStr, err := s.authenticateOAuthAccessToken(r.Context(), bearer)
+			if err != nil {
+				writeError(w, http.StatusUnauthorized, "inkgrid.auth.invalid_oauth_token", err.Error(), nil)
+				return
+			}
+			if hdr := strings.TrimSpace(r.Header.Get("X-Workspace-ID")); hdr != "" && hdr != ws.ID {
+				writeError(w, http.StatusForbidden, "inkgrid.auth.workspace_mismatch", "该 OAuth 令牌仅限访问已授权的工作空间", nil)
+				return
+			}
+			if !apiKeyAllows(scopesStr, r.Method, r.URL.Path) {
+				writeError(w, http.StatusForbidden, "inkgrid.auth.scope_denied", fmt.Sprintf("该 OAuth 令牌（权限范围 %s）无权调用此接口", scopesStr), nil)
+				return
+			}
+			tc.User = user
+			tc.Workspace = ws
+			tc.AuthMode = "oauth"
+		} else if apiKeyRaw != "" {
 			keyRec, ws, err := s.Store.VerifyAPIKey(apiKeyRaw)
 			if err != nil {
 				writeError(w, http.StatusUnauthorized, "inkgrid.auth.invalid_api_key", err.Error(), nil)
