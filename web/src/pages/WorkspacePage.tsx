@@ -545,6 +545,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
                 pointsPerCredit={aiQuota?.pointsPerCredit}
                 refreshing={refreshingCredits}
                 rechargeUrl={rechargeUrl}
+                ssoEnabled={!!authConfig?.ssoEnabled}
                 onRefresh={onRefreshCredits}
               />
             )}

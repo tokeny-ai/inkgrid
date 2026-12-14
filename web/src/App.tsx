@@ -1494,6 +1494,7 @@ function InkGridAppInner({
               pointsPerCredit={aiQuota?.pointsPerCredit}
               refreshing={refreshingCredits}
               rechargeUrl={effectiveRechargeUrl}
+              ssoEnabled={!!authConfig?.ssoEnabled}
               onRefresh={handleRefreshTopCredits}
             />
           )}

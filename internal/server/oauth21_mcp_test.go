@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/tokeny-ai/inkgrid/internal/marketplace"
 	"github.com/tokeny-ai/inkgrid/internal/store"
 )
 
@@ -160,6 +161,46 @@ func TestInkGridOAuth21AndMCPFullFlow(t *testing.T) {
 	}
 	if st, body := callMCP(`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_marketplace_templates","arguments":{}}}`); st != 200 || !strings.Contains(body, "items") {
 		t.Fatalf("list_marketplace_templates failed: %d %s", st, body)
+	}
+	// 6b. Test all 9 newly expanded InkGrid MCP tools
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":10,"method":"tools/list","params":{}}`); st != 200 || !strings.Contains(body, "install_marketplace_template") || !strings.Contains(body, "patch_template") || !strings.Contains(body, "get_template_sample_csv") {
+		t.Fatalf("tools/list missing expanded tools: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"patch_template","arguments":{"id":"` + idM[1] + `","ops":[{"op":"setMeta","name":"OAuth 财务对账单 v2"}]}}}`); st != 200 || !strings.Contains(body, "OAuth 财务对账单 v2") || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("patch_template failed: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"update_template","arguments":{"id":"` + idM[1] + `","description":"MCP 更新描述"}}}`); st != 200 || !strings.Contains(body, "MCP 更新描述") || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("update_template failed: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"list_template_versions","arguments":{"id":"` + idM[1] + `"}}}`); st != 200 || !strings.Contains(body, "versions") || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("list_template_versions failed: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"restore_template_version","arguments":{"id":"` + idM[1] + `","version":1}}}`); st != 200 || !strings.Contains(body, `"restored\":true`) || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("restore_template_version failed: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"get_template_sample_csv","arguments":{"id":"` + idM[1] + `","rows":2}}}`); st != 200 || !strings.Contains(body, "sampleCsv") || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("get_template_sample_csv failed: %d %s", st, body)
+	}
+	if st, body := callMCP(`{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"list_datasources","arguments":{}}}`); st != 200 || !strings.Contains(body, "datasources") || strings.Contains(body, `"isError":true`) {
+		t.Fatalf("list_datasources failed: %d %s", st, body)
+	}
+	// Install first marketplace template & verify delete_template
+	mkItems, _ := marketplace.List("", "", "", "")
+	if len(mkItems) > 0 {
+		stInst, bodyInst := callMCP(`{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"install_marketplace_template","arguments":{"marketplaceId":"` + mkItems[0].ID + `","name":"MCP 安装示例"}}}`)
+		if stInst != 200 || !strings.Contains(bodyInst, "MCP 安装示例") || strings.Contains(bodyInst, `"isError":true`) {
+			t.Fatalf("install_marketplace_template failed: %d %s", stInst, bodyInst)
+		}
+		instIDM := regexp.MustCompile(`\\"id\\":\\"(tpl_[^\\"]+)\\"`).FindStringSubmatch(bodyInst)
+		if len(instIDM) >= 2 {
+			if stDel, bodyDel := callMCP(`{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"delete_template","arguments":{"id":"` + instIDM[1] + `"}}}`); stDel != 200 || !strings.Contains(bodyDel, `"deleted\":true`) {
+				t.Fatalf("delete_template failed: %d %s", stDel, bodyDel)
+			}
+		}
+	}
+	// Verify delete_template rejects non-existent/other workspace template
+	if stDelBad, bodyDelBad := callMCP(`{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"delete_template","arguments":{"id":"tpl_nonexistent_other_ws"}}}`); stDelBad != 200 || !strings.Contains(bodyDelBad, `"isError":true`) {
+		t.Fatalf("delete_template should reject nonexistent id: %d %s", stDelBad, bodyDelBad)
 	}
 
 	// 7. REST API /api/v1/templates with OAuth Bearer token

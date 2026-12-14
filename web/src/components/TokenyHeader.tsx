@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AppSwitcher,
+  ConnectTokenyButton,
   CreditsPill,
   TokenyLogoMark as UiTokenyLogoMark,
   TokenyUserMenu as UiTokenyUserMenu,
@@ -40,6 +41,7 @@ export interface TokenyCreditsPillProps {
   loading?: boolean;
   refreshing?: boolean;
   rechargeUrl?: string;
+  ssoEnabled?: boolean;
   onRefresh?: () => void;
 }
 
@@ -49,18 +51,22 @@ export const TokenyCreditsPill: React.FC<TokenyCreditsPillProps> = ({
   loading = false,
   refreshing = false,
   rechargeUrl,
+  ssoEnabled = false,
   onRefresh,
 }) => {
   void loading;
   void refreshing;
   void formatCredits;
   return (
-    <CreditsPill
-      points={points}
-      pointsPerCredit={pointsPerCredit}
-      href={rechargeUrl || DEFAULT_RECHARGE_URL}
-      onClick={onRefresh}
-    />
+    <span className="inline-flex items-center gap-2">
+      {ssoEnabled && <ConnectTokenyButton appId="inkgrid" className="hidden lg:inline-flex" />}
+      <CreditsPill
+        points={points}
+        pointsPerCredit={pointsPerCredit}
+        href={rechargeUrl || DEFAULT_RECHARGE_URL}
+        onClick={onRefresh}
+      />
+    </span>
   );
 };
 

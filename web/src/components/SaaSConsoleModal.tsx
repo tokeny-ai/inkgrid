@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { api, saasSession, type SaaSOverview, type SaaSWorkspace } from '../api';
 import { formatDisplayEmail } from '../tokeny';
-import { Button, Checkbox, Dialog, Input, Select } from '@tokeny/ui';
+import { Button, Checkbox, ConnectTokenyButton, Dialog, Input, Select } from '@tokeny/ui';
 
 interface Props {
   open: boolean;
@@ -531,6 +531,7 @@ resp, err := http.DefaultClient.Do(req)`,
 
           {overview && tab === 'apikeys' && (
             <div className="space-y-4">
+              <ConnectTokenyButton appId="inkgrid" variant="card" />
               {/* Create Key Bar */}
               <div className="rounded-xl border border-line p-4 bg-canvas flex flex-wrap items-center gap-2.5">
                 <div className="flex-1 min-w-[200px]">
